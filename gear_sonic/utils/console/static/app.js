@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const fmt = ConsoleI18n.format;
-let state, config, plan, feature = "body", mode = "sim", revision = 0, timer, selectedProfile, view = "function";
+let state, config, plan, feature = window.location.hash === "#modeling" ? "modeling" : "body", mode = "sim", revision = 0, timer, selectedProfile, view = "function";
 let savedConfig, saveQueue = Promise.resolve();
 const labels = {sim: "仿真", real: "真机", local: "本机"};
 const statusLabels = {running:"运行中",stopping:"停止中",stopped:"已停止",completed:"已完成",failed:"失败"};
@@ -31,7 +31,12 @@ const node = (tag, text, cls) => { const e = document.createElement(tag); if (te
 function message(text = "") { ConsoleI18n.text($("message"), text);if(text&&terminalOpen)ConsoleI18n.text($("terminal-notice"), text); }
 async function api(path, data) {
   if(sessionExpired)throw new Error(sessionMessage);
-  const response = await fetch("/api/" + path, data === undefined ? {} : {method:"POST",headers:{"Content-Type":"application/json","X-Console-Token":state.token},body:JSON.stringify(data)});
+  let response;
+  try {
+    response = await fetch("/api/" + path, data === undefined ? {} : {method:"POST",headers:{"Content-Type":"application/json","X-Console-Token":state.token},body:JSON.stringify(data)});
+  } catch {
+    throw new Error("无法连接本地网页服务。请确认启动网页的终端仍在运行，然后重试。");
+  }
   const currentSession=response.headers.get('X-Console-Session');
   if(sessionId&&currentSession&&currentSession!==sessionId){
     sessionExpired=true;clearTimeout(timer);setKeyboard(null);
@@ -47,12 +52,12 @@ function action(label, fn, cls) { const b = node("button",label,cls); b.onclick 
 function featureInfo() { return state.features.find(f => f.id === feature); }
 function deviceKey(){return mode==="real"?"task.real_hand":"task.body_hand";}
 function availableDevices(){
-  const capability=({body:"body",hands:"control",scene:"scene",teleop:"teleop",capture:"capture",replay:"dataset_replay",vla:"inference"})[feature];
+  const capability=({body:"body",decoupled:"body",hands:"control",scene:"scene",teleop:"teleop",capture:"capture",replay:"dataset_replay",vla:"inference"})[feature];
   return (state.devices||[]).filter(d=>d.deployments[mode]&&(!capability||d.deployments[mode].capabilities.includes(capability)));
 }
 function selectedDevice(){return availableDevices().find(d=>d.device_id===config[deviceKey()]);}
 function normalizeDevice(){
-  if(feature==='setup')return;
+  if(['setup','modeling'].includes(feature))return;
   const choices=availableDevices();
   if(choices.length&&!choices.some(d=>d.device_id===config[deviceKey()]))config[deviceKey()]=choices[0].device_id;
   const actions=selectedDevice()?.integration.hand_actions||{};
@@ -60,9 +65,10 @@ function normalizeDevice(){
   if(!Object.keys(actions).length&&feature==="hands")config["task.pose"]="targets";
 }
 function renderNavigation() {
-  $("navigation").replaceChildren(...state.features.filter(x=>!x.hidden).map((x,index) => {
+  let number=0;
+  $("navigation").replaceChildren(...state.features.filter(x=>!x.hidden).map(x => {
     const b=action("",()=>selectFeature(x.id),view === "function" && x.id===feature?"active":"");
-    ConsoleI18n.attr(b, "aria-label", x.title);b.append(node("span",String(index+1).padStart(2,"0")),node("b",x.title));return b;
+    ConsoleI18n.attr(b, "aria-label", x.title);b.append(node("span",x.number||String(++number).padStart(2,"0")),node("b",x.title));return b;
   }));
   $("common-nav").classList.toggle("active",view === "common");
 }
@@ -104,7 +110,7 @@ function fieldElement(f) {
   input.oninput=()=>{
     config[f.key]=f.type==="boolean"?input.checked:f.type==="number"?(input.value===""?null:Number(input.value)):input.value;
     ConsoleI18n.text($("config-status"), "待保存");
-    if(["setup.role","task.pose","task.with_body","task.body_hand","task.real_hand","task.capture_input"].includes(f.key)){normalizeDevice();renderSettings();}
+    if(["setup.role","modeling.workflow","task.pose","task.with_body","task.body_hand","task.real_hand","task.capture_input"].includes(f.key)){normalizeDevice();renderSettings();}
     if(f.key==="task.name")renderOutputPreview();
     const checks=$('configuration-check-results');
     if(checks?.childElementCount)checks.replaceChildren(node('p','配置已更改，请重新检查。','field-help'));
@@ -345,6 +351,8 @@ function renderOutputPreview(){
   }
 }
 function renderSettings() {
+  // Old profiles may select auxiliary pipelines that are no longer on this page.
+  if(feature==='modeling'&&!['rialto','rialto_export'].includes(config['modeling.workflow']))config['modeling.workflow']='rialto';
   refreshDatasets=null;
   renderNetworkHelp();
   const device=selectedDevice();
@@ -357,7 +365,7 @@ function renderSettings() {
   $("settings").replaceChildren(...sections.map(s=>{
     const section=node("section",undefined,"parameter-group");section.append(node("h3",s.title));
     if(s.note)section.append(node("p",s.note,"section-note"));
-    section.append(...s.keys.map(k=>k==="@ready_pose"?readyPoseControls():k==="@targets"?targetControls(device):k==="@hand_action"?handActionControls(device):k==="@scene"?sceneControls(device):k==="@dataset"?datasetControls():fieldElement(state.fields.find(f=>f.key===k))));
+    section.append(...s.keys.map(k=>k==="@modeling"?modelingControls():k==="@ready_pose"?readyPoseControls():k==="@targets"?targetControls(device):k==="@hand_action"?handActionControls(device):k==="@scene"?sceneControls(device):k==="@dataset"?datasetControls():fieldElement(state.fields.find(f=>f.key===k))));
     if(feature==="capture"&&s.keys.includes("task.name")){
       const p=node("p",undefined,"output-preview");p.id="output-preview";
       section.append(p,node('small','一批录制保存为一个 LeRobot 数据集，内部按 Episode 0、1、2…追加。再次启动同名批次才加 _001、_002，不覆盖已有数据。','field-help'));
@@ -512,7 +520,16 @@ async function preview(ticket) {
     const devices=await api("devices",{config});if(ticket!==revision)return;
     if(JSON.stringify(devices)!==JSON.stringify(state.devices)){state.devices=devices;normalizeDevice();renderSettings();}
     const p=await api("plan",{config,feature,mode});if(ticket!==revision)return;plan=p;plans.set(p.id,p);message();renderSteps();renderOutputPreview();saveConfig();}
-  catch(e){if(ticket===revision){message(e.message);$("steps").replaceChildren(node("p","请先修正配置，执行按钮已停用。","pending"));}}
+  catch(e){
+    if(ticket!==revision)return;
+    plan=null;
+    const reason=e.message||String(e);
+    message(reason);ConsoleI18n.text($("step-count"), "");
+    $("steps").replaceChildren(
+      node("p",fmt("执行步骤暂不可用：{0}",fmt(reason)),"pending"),
+      action(sessionExpired?"刷新页面":"重试",()=>sessionExpired?window.location.reload():schedulePreview())
+    );
+  }
 }
 async function copy(text) {await navigator.clipboard.writeText(text);message("已复制命令。");}
 function renderSteps() {
@@ -612,7 +629,14 @@ function closeButton(job,compact=false){
   };
   return b;
 }
+const decoupledKeyLabels={']':'启动 / 恢复策略 ]',o:'暂停下身策略 o',O:'退出解耦控制 O','`':'退出控制 `',
+  w:'前进 + W',s:'后退 − S',a:'左移 + A',d:'右移 − D',q:'左转 + Q',e:'右转 − E',z:'停步 Z',
+  '1':'升高 0.1 m · 1','2':'降低 0.1 m · 2','3':'Roll −10° · 3','4':'Roll +10° · 4',
+  '5':'Pitch −10° · 5','6':'Pitch +10° · 6','7':'Yaw −10° · 7','8':'Yaw +10° · 8',
+  n:'步频参数 −0.1 · N',m:'步频参数 +0.1 · M',h:'恢复身体默认指令 H',
+  l:'左臂抬起 L',r:'右臂抬起 R',b:'双臂抬起 B','0':'双臂回到启动姿态 0'};
 function inputLabel(value,job){
+  if(job?.step_id==='decoupled')return decoupledKeyLabels[value]||value;
   if(value==="\n"&&job?.step_id==="teleop"&&job.preparation==="ready")return "进入准备姿态（Enter）";
   if(job?.step_id==='capture'&&value!=='\n')return ({'success\n':'本条成功','failure\n':'本条失败','unlabeled\n':'暂不标注'})[value]||value;
   if(value==="\n"&&job?.step_id==="vla")return job.vla?.stage==="standing"?"开始推理（Enter）":"启动站立（Enter）";
@@ -630,6 +654,11 @@ function manualReady(job){const s=jobStep(job);return (job.service??s.service)&&
 function readyLabel(step){return ({scene:"确认仿真已显示",body:"确认已站稳",hand:"确认手桥接正常",tunnel:"确认转发正常",xrt:"确认头显已连接"})[step]||"确认就绪";}
 function operationSteps(step,runMode){
   const id=step.step_id||step.id, sim=runMode==="sim";
+  if(id==='decoupled_check')return ['检查通过后再启动仿真。缺少依赖或模型时，见 docs/source/tutorials/decoupled_wbc_sim.md。'];
+  if(id==='decoupled')return ['看到 DECOUPLED_READY 后，点击「启动 / 恢复策略 ]」，默认进入 Balance。',
+    sim?'看到 DECOUPLED_ACTIVE 后，在 MuJoCo 窗口按 9，等待约 2 秒逐步释放支撑并确认站稳。':'保留吊架支撑，按 ] 后等待 3 秒接管过渡；确认站稳后再测试行走和双臂。真机不使用仿真的 9 键。',
+    '在身体控制面板使用 WASD / QE 行走和转向，Z 停步；速度按键每次累加，松开不会停步。可启用键盘控制，按 Esc 结束键盘输入。',
+    '1/2 调身高，3–8 调躯干姿态，H 恢复身体默认指令；L/R/B 测试单臂或双臂，0 恢复双臂。小写 o 暂停下身策略，大写 O 退出进程。手指仍在手指控制页独立操作。'];
   if(step.effector_only){
     if(id==="scene"||id==="send_hand")return ["点击「执行此步」，程序启动独立末端仿真并执行所选操作。关闭仿真窗口或点击「停止」结束。"];
   if(id==="teleop")return ["先连接头显并开启手部跟踪，再执行本步骤；出现 PICO ready 后手部动作开始映射到仿真。","如提示标定，按终端要求完成；停止按钮会关闭本步骤的仿真与遥操。"];
@@ -644,12 +673,12 @@ function operationSteps(step,runMode){
     if(step.control_mode==="reference")return [...rows,
       "等 Init Done，点「进入控制 ]」，等待 CONTROL state。保持动作回放模式，不点 Enter。",
       "在右侧用「上一动作 P / 下一动作 N」选择；机器人会跟随所选动作的首帧。",
-      sim?"保持仿真支撑至少 3 秒；观察姿态稳定后，点击 MuJoCo 窗口按 9 释放支撑。":"保持吊架保护，确认机器人姿态稳定后，让双脚逐步承重。",
+      sim?"确认身体控制已接管、姿态稳定后，点击 MuJoCo 窗口按 9 一次；支撑会在约 2 秒内逐步释放，结束后再确认站稳。":"保持吊架保护，确认机器人姿态稳定后，让双脚逐步承重。",
       "点「播放 T」播放到末尾；「回到首帧 R」会重置姿态。换目录要先关闭此身体终端，再重新执行。"];
     if(step.inputs.includes("1")){
       if((step.argv||[]).includes('--ready-pose'))rows.push("看到 Init Done 后，点击「进入控制 ]」。本次会自动进入 SONIC 站立准备模式，不需要再点 Enter 切换模式。");
       else rows.push("在身体终端看到 Init Done 后，点击「进入控制 ]」。","同一终端看到 CONTROL state 后，点击「站立 / 行走 ↵」。");
-      rows.push(sim?"等日志出现 motion name is planner_motion，保持支撑再等至少 3 秒。点击电脑上的 MuJoCo 仿真窗口，再按键盘 9 一次释放支撑；不要点网页的「减速 9」。":"等日志出现 motion name is planner_motion，观察机器人已经稳定站立，再按现场操作逐步让双脚承重；真机没有按 9 释放吊架的操作。");
+      rows.push(sim?"等日志出现 motion name is planner_motion，观察姿态稳定后，点击 MuJoCo 窗口按 9 一次。支撑会在约 2 秒内逐步释放；看到「仿真支撑已完全释放」后再确认站稳。不要点网页的「减速 9」。":"等日志出现 motion name is planner_motion，观察机器人已经稳定站立，再按现场操作逐步让双脚承重；真机没有按 9 释放吊架的操作。");
       rows.push("确认机器人稳定站立后，回到网页身体终端点击「确认已站稳」。然后手动执行下一个步骤。","控制走动：在身体终端先点「慢走 1」，再点「前进 W」；点「停步 R」停下。");
       rows.push(step.title.includes("可选")?"做手指测试：保持身体程序运行，执行本页下一个手指动作步骤，不再按 Enter。":"做手指测试：保持身体运行，左侧选「手指控制」，取消可选身体步骤；只执行手指动作步骤。");
     }else rows.push("等 Init Done 后，继续下面的 XRoboToolkit 和 PICO 步骤。身体终端不点 ] 或 Enter；由 PICO 的「开始遥操（Enter）」启动身体。",sim?"保留仿真支撑，释放时机见下面 PICO 步骤。":"保持吊架保护，开始遥操的姿态与操作见下面 PICO 步骤。");
@@ -657,17 +686,17 @@ function operationSteps(step,runMode){
   }
   if(id==="xrt")return ["在电脑终端运行 hostname -I 或 ip -4 -br addr show up，找到与 PICO 同一局域网的电脑 IPv4（不带 /24）。","等电脑的 XRoboToolkit 服务窗口打开，再打开头显应用；在自动发现弹窗选择电脑，或在 PC Service → Enter 填写电脑 IP，看到 WORKING。","头显勾选 Head、Hand、Send，Mode 选 Full-body；回到本步骤终端，点击「确认头显已连接」。"];
   if(id==="teleop"&&(step.argv||[]).includes('--ready-pose-values'))return ["本次使用自定义准备姿态。看到 PICO_PREPARE_READY 后点「进入准备姿态（Enter）」。","等待 PICO_PREPARED，确认站稳并按现场方式释放支撑；摆好人体标定姿势后，再点「开始遥操（Enter）」。","程序检查腰和双臂到位后才切换遥操。等待期间 SONIC 保持准备姿态，腿部负责平衡。"];
-  if(id==="teleop")return ["右侧选择本步骤的 PICO 终端，等待 PICO ready。已有标定文件会自动读取；若出现手势标定提示，按日志摆好双手后点「采集此姿态（Enter）」。","戴好头显，站直、双脚并拢，上臂贴身、肘弯 90°、前臂朝前、掌心相对；点击本终端的「开始遥操（Enter）」。",sim?"切到网页的身体终端，等 CONTROL state，观察 MuJoCo 中机器人已跟随。保持支撑等待至少 3 秒，再点击 MuJoCo 窗口，按键盘 9 一次释放支撑。":"查看网页身体终端的 CONTROL state，确认真机稳定站立并跟随；吊架保持保护，按现场操作让双脚承重。","轻动手臂和手指，观察机器人跟随。需要采集时，再到录制终端点「开始录制（Enter）」。"];
+  if(id==="teleop")return ["右侧选择本步骤的 PICO 终端，等待 PICO ready。已有标定文件会自动读取；若出现手势标定提示，按日志摆好双手后点「采集此姿态（Enter）」。","戴好头显，站直、双脚并拢，上臂贴身、肘弯 90°、前臂朝前、掌心相对；点击本终端的「开始遥操（Enter）」。",sim?"切到网页的身体终端，等 CONTROL state，观察 MuJoCo 中机器人已稳定跟随，再点击 MuJoCo 窗口按 9 一次。等待约 2 秒逐步释放完成，确认站稳后再开始动作。":"查看网页身体终端的 CONTROL state，确认真机稳定站立并跟随；吊架保持保护，按现场操作让双脚承重。","轻动手臂和手指，观察机器人跟随。需要采集时，再到录制终端点「开始录制（Enter）」。"];
   if(id==="capture")return ["先在 PICO 终端开始遥操，确认机器人跟随；仿真完成释放支撑后再录制。","切到「按时长录制数据」终端，看到 Capture ready 后点击「开始录制（Enter）」。等待设定时长后自动保存。","每条保存后，在本终端选择「本条成功」「本条失败」或「暂不标注」，准备好后，再点「开始录制（Enter）」开始下一条。等待标注不停止 PICO 遥操。"];
   if(id==="vla_check")return ["先检查 checkpoint 和本机 GR00T 运行环境；检查不连接机器人。"];
   if(id==="policy")return ["等待 Server ready，再执行后续步骤。模型服务运行在电脑上。"];
   if(id==="vla")return ["在本步骤终端看到 VLA_READY 后，点击「启动站立（Enter）」。",
-    sim?"等待 VLA_STANDING，确认站稳；点击 MuJoCo 窗口按 9 释放支撑。":"等待 VLA_STANDING，保留吊架保护，确认站稳后按现场操作让双脚承重。",
+    sim?"等待 VLA_STANDING，确认姿态稳定；点击 MuJoCo 窗口按 9 一次，等待约 2 秒逐步释放完成并确认站稳。":"等待 VLA_STANDING，保留吊架保护，确认站稳后按现场操作让双脚承重。",
     "点击本终端的「开始推理（Enter）」。正常结束后身体回到站立；停止或报错会退出本轮控制，需重新启动身体步骤。"];
   if(id==="replay_check")return [step.simulation_replay?"检查保存的场景和物理状态。通过后执行下一步即可打开回放窗口。":"选择数据集并执行检查。检查完成后再启动下面的仿真或真机服务。"];
   if(id==="dataset_replay"&&step.simulation_replay)return ["执行后自动打开录制时的仿真场景，播放所选 Episode；无需启动 SONIC 或 PICO。","关闭窗口或点击「停止 Ctrl+C」结束。"];
   if(id==="dataset_replay")return ["右侧选择「身体与双手回放」终端，看到 REPLAY_READY 后点击「启动站立（Enter）」。",
-    sim?"等待 REPLAY_STANDING，确认身体稳定站立。点击 MuJoCo 窗口，按 9 一次释放支撑；再观察站立是否稳定。":"等待 REPLAY_STANDING，保留吊架保护，确认站立稳定后按现场操作让双脚承重。",
+    sim?"等待 REPLAY_STANDING，确认姿态稳定。点击 MuJoCo 窗口按 9 一次，等待约 2 秒逐步释放完成；再次确认站稳后再开始回放。":"等待 REPLAY_STANDING，保留吊架保护，确认站立稳定后按现场操作让双脚承重。",
     "回到回放终端，点击「开始回放（Enter）」。双手先平滑对齐首帧，再同步播放身体和手指；无需 PICO。",
     "播放完成后身体保持站立。中途点击「停止 Ctrl+C」会停止双手并退出身体控制；重新播放前需重新启动已退出的身体步骤。"];
   if(id==="hand")return ["在本步骤终端查看左右手启动日志，无串口错误后点击「确认手桥接正常」。"];
@@ -690,6 +719,7 @@ function picoStarted(job){
 }
 function sonicMode(job){return job.sonic?.mode||"reference";}
 function terminalInputs(job){
+  if(job.step_id==='decoupled')return job.inputs.includes('w')?[']','z','o','O'].filter(key=>job.inputs.includes(key)):job.inputs;
   if(job.step_id==="teleop"&&job.preparation&&job.preparation!=="inactive")return ["ready","prepared"].includes(job.preparation)?job.inputs:[];
   if(job.step_id==='capture')return job.capture?.stage==='ready'?['\n']:job.capture?.stage==='label'?job.inputs.filter(x=>x!=='\n'):[];
   if(job.step_id==="vla")return ["ready","standing"].includes(job.vla?.stage)?job.inputs:[];
@@ -724,6 +754,34 @@ function makeBodyPad(job){
   toolbar.append(node("strong",sonicMode(job)==="planner"?"行走控制":"动作回放"),toggle);pad.append(toolbar);
   pad.append(node("div",undefined,"native-controls"));updateBodyPad(pad,job);return pad;
 }
+function makeDecoupledPad(job){
+  const pad=node('div',undefined,'body-pad decoupled-pad');pad.tabIndex=0;ConsoleI18n.attr(pad,'aria-label','解耦身体键盘控制');
+  const toolbar=node('div',undefined,'control-toolbar');
+  const toggle=action('启用键盘控制',()=>{setKeyboard(keyboardJobId===job.id?null:job.id);pad.focus({preventScroll:true});},'keyboard-toggle');toggle.dataset.job=job.id;
+  toolbar.append(node('strong','原版解耦身体控制'),toggle);pad.append(toolbar,node('p',undefined,'current-motion'));
+  const group=(title,keys,parent=pad)=>{
+    parent.append(node('h4',title));const row=node('div',undefined,'key-group');
+    for(const key of keys){const button=action(inputLabel(key,job),()=>sendInput(job,key),key==='z'?'movement-stop':'');button.dataset.key=key;row.append(button);}parent.append(row);
+  };
+  group('行走与转向（每次 ±0.2 m/s 或 rad/s）',['w','s','a','d','q','e','z']);
+  pad.append(node('p','速度指令会累加；松开按键不会停步，按 Z 停步并回到 Balance。'));
+  group('双臂关节测试（肩约 46°、肘约 34°）',['l','r','b','0']);
+  group('身高与躯干姿态',['1','2','3','4','5','6','7','8','h']);
+  const extra=node('details');extra.append(node('summary','原版步频参数'));
+  group('参数调整',['n','m'],extra);extra.append(node('p','N/M 保留原版参数调整，但当前发布模型不使用该参数，实际步频不会随之改变。'));pad.append(extra);
+  pad.append(node('p',job.machine==='g1'||job.decoupled?.mode==='real'
+    ?'真机正常停步用 Z，保持 Balance。小写 o 会停止主动平衡，须先由吊架支撑；] 恢复策略，大写 O 或 ` 退出并进入阻尼。'
+    :'小写 o 暂停下身策略，不再主动平衡；先在 MuJoCo 按 9 恢复支撑。正常停步用 Z，] 恢复策略，大写 O 或 ` 退出。'));
+  updateDecoupledPad(pad,job);return pad;
+}
+function updateDecoupledPad(pad,job){
+  const s=job.decoupled||{},numbers=values=>(values||[]).map(v=>Number(v).toFixed(2)).join(', ');
+  const text=s.starting?'真机接管过渡中（3 秒）':!s.started?'等待启动策略 ]':fmt('{0} · 速度 [{1}] · 身高 {2} m · RPY [{3}]° · 步频参数 {4}',
+    s.enabled?s.policy:fmt('下身策略已暂停'),numbers(s.velocity),Number(s.height).toFixed(2),numbers(s.rpy_deg),Number(s.frequency).toFixed(2));
+  ConsoleI18n.text(pad.querySelector('.current-motion'),text);
+  for(const button of pad.querySelectorAll('[data-key]'))button.disabled=!s.started||s.starting&&button.dataset.key!=='z';
+  setKeyboard(keyboardJobId);
+}
 function updateBodyPad(pad,job){
   const mode=sonicMode(job),native=job.sonic||{},groupIndex=native.motion_set||0;
   const signature=JSON.stringify([mode,groupIndex,native.motions]);
@@ -755,6 +813,17 @@ document.addEventListener("keydown",async event=>{
   if(event.target.closest("input,select,textarea,[contenteditable=true]"))return;
   if(event.key==="Escape"){setKeyboard(null);return;}
   if(event.key==="Enter"&&event.target.closest("button,summary"))return;
+  const decoupled=runtimeData.jobs.find(j=>j.id===keyboardJobId&&j.id===selectedJobId&&j.state==='running'&&j.step_id==='decoupled');
+  if(decoupled){
+    const key=event.key==='O'?'O':event.key.toLowerCase();
+    if(!decoupled.inputs.includes(key)||(!decoupled.decoupled?.started&&!['O',']','`'].includes(key)))return;
+    if(decoupled.decoupled?.starting&&!['O',']','`','o','z'].includes(key))return;
+    event.preventDefault();
+    if(event.repeat||keyboardSending&&!['z','o','O','`'].includes(key))return;
+    keyboardSending=true;
+    try{await sendInput(decoupled,key);}catch(e){setKeyboard(null);message(e.message);}finally{keyboardSending=false;}
+    return;
+  }
   const aliases={"`":"r","~":"r","<":",",">":".","_":"-","+":"=","!":"1","@":"2","#":"3","$":"4","%":"5","^":"6","&":"7","*":"8","(":"9",")":"0"};
   const value=event.key==="Enter"?"\n":event.key.toLowerCase()==="o"?"O":aliases[event.key]||event.key.toLowerCase();
   const job=runtimeData.jobs.find(j=>j.id===keyboardJobId&&j.id===selectedJobId&&j.state==="running");
@@ -814,7 +883,7 @@ function renderJobs(data) {
       const head=e.querySelector(".job-head"),controls=node("div",undefined,"job-controls"),inputs=node("div",undefined,"input-controls"),lifecycle=node("div",undefined,"lifecycle-controls");
       if(j.state==="running"){
         for(const value of terminalInputs(j)){
-          const label=value==="r"?(sonicMode(j)==="planner"?"停止移动 R":"回到首帧 R"):value==="\n"?enterLabel:inputLabel(value,j);
+          const label=j.step_id==='decoupled'?inputLabel(value,j):value==="r"?(sonicMode(j)==="planner"?"停止移动 R":"回到首帧 R"):value==="\n"?enterLabel:inputLabel(value,j);
           const shortLabel=j.step_id==="body"?({"y\n":"确认部署 y↵","]":"进入控制 ]","\n":sonicMode(j)==="planner"?"动作回放 ↵":"站立 / 行走 ↵","r":sonicMode(j)==="planner"?"停步 R":"首帧 R","O":"退出 O"})[value]:null;
           const button=action(shortLabel||label,()=>sendInput(j,value),["O","r"].includes(value)?"danger":"primary");
           ConsoleI18n.attr(button, "title", label);ConsoleI18n.attr(button, "aria-label", label);inputs.append(button);
@@ -826,9 +895,10 @@ function renderJobs(data) {
       lifecycle.append(closeButton(j));controls.append(inputs,lifecycle);
       head.replaceChildren(node("strong",`${j.machine==="g1"?"G1":"本机"} · ${j.title}`),node("span",statusLabels[j.state],"status "+j.state),controls);
       const output=e.querySelector(".job-output");output.querySelector(".body-pad")?.remove();
-      if(j.state==="running"&&j.inputs.includes("1")&&stage>=3)output.prepend(makeBodyPad(j));
+      if(j.state==='running'&&j.step_id==='decoupled'&&j.inputs.includes('w')&&j.ready)output.prepend(makeDecoupledPad(j));
+      else if(j.state==="running"&&j.inputs.includes("1")&&stage>=3)output.prepend(makeBodyPad(j));
     }
-    const pad=e.querySelector(".body-pad");if(pad)updateBodyPad(pad,j);
+    const pad=e.querySelector(".body-pad");if(pad){if(j.step_id==='decoupled')updateDecoupledPad(pad,j);else updateBodyPad(pad,j);}
     const log=e.querySelector(".job-output>pre"),nearBottom=log.scrollTop+log.clientHeight>=log.scrollHeight-40;
     if(j.step_id==='capture'){
       let panel=e.querySelector('.capture-progress');

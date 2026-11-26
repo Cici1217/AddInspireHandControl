@@ -5,15 +5,17 @@ from __future__ import annotations
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import mimetypes
 from pathlib import Path
 import secrets
 import threading
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs, unquote
 
 from .catalog import FEATURES, build_plan
 from .config import ROOT, Profiles, fields, effector_catalog
 from gear_sonic.utils.hand_control.interface import EffectorError
 from .runner import Runner
+from gear_sonic.scene_modeling import api as scene_api
 
 
 class Console:
@@ -31,7 +33,7 @@ def handler(app):
         def log_message(self, *args):
             pass
 
-        def send(self, data, status=200, content_type="application/json; charset=utf-8"):
+        def send(self, data, status=200, content_type="application/json; charset=utf-8", csp=None):
             if not isinstance(data, bytes):
                 data = json.dumps(data, ensure_ascii=False).encode()
             self.send_response(status)
@@ -42,7 +44,7 @@ def handler(app):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'",
+                csp or "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'",
             )
             self.end_headers()
             self.wfile.write(data)
@@ -57,6 +59,22 @@ def handler(app):
             if not self.allowed():
                 return self.send({"error": "只接受本机同源访问"}, 403)
             path = urlparse(self.path).path
+            if path.startswith('/rialto/'):
+                try:
+                    from gear_sonic.scene_modeling.projects import static_file
+                    file = static_file(ROOT, unquote(path[len('/rialto/'):]))
+                    return self.send(file.read_bytes(), content_type=mimetypes.guess_type(file)[0] or 'application/octet-stream',
+                        csp="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self' data:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self' blob:; frame-ancestors 'self'")
+                except (ValueError, OSError) as exc:
+                    return self.send({'error':str(exc)}, 404)
+            if path == '/api/modeling-preview':
+                try:
+                    from gear_sonic.scene_modeling.legacy.previews import preview_file
+                    query = parse_qs(urlparse(self.path).query)
+                    image = preview_file(query['root'][0], query['run'][0], query['view'][0])
+                    return self.send(image.read_bytes(), content_type='image/png')
+                except (ValueError, KeyError, OSError):
+                    return self.send({'error': '预览不存在'}, 404)
             if path == "/api/state":
                 profiles = app.profiles.snapshot()
                 try:
@@ -91,6 +109,9 @@ def handler(app):
                         )
                         result.append({"path": value, "machine": "local" if local else "g1", "matches": entries})
                 return self.send(result)
+            if path in scene_api.STATIC:
+                file, mime = scene_api.STATIC[path]
+                return self.send(file.read_bytes(), content_type=mime+"; charset=utf-8")
             static = {
                 "/": ("index.html", "text/html"),
                 "/app.js": ("app.js", "text/javascript"),
@@ -112,11 +133,23 @@ def handler(app):
             ):
                 return self.send({"error": "本机会话校验失败，请刷新网页"}, 403)
             try:
+                path = urlparse(self.path).path
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= 200000:
+                limit = 256 * 1024 * 1024 if path in ("/api/scene-project-save", "/api/scene-project-usd") else 200000
+                if not 0 < size <= limit:
                     raise ValueError("请求大小无效")
                 data = json.loads(self.rfile.read(size))
                 path = urlparse(self.path).path
+                if path in scene_api.ROUTES:
+                    from .config import validate
+                    root = validate(data['config'], check_devices=False)['local.root']
+                    return self.send(scene_api.handle(path, data, root))
+                if path in ('/api/modeling', '/api/modeling-points'):
+                    from .config import validate
+                    from gear_sonic.scene_modeling.legacy.previews import snapshot, points
+                    config = validate(data['config'], check_devices=False)
+                    return self.send(snapshot(config['local.root']) if path == '/api/modeling'
+                                     else points(config['local.root'], data['name']))
                 if path == '/api/directories':
                     from .directories import list_directories
                     return self.send(list_directories(data.get('path'), project_root=data.get('root', str(ROOT))))

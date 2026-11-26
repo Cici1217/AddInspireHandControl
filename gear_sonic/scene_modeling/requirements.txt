@@ -1,0 +1,9 @@
+# Offline asset conversion; G1's simulation environment can stay on MuJoCo 3.12.
+mujoco-core==4.0.0
+mujoco-usd==4.0.0
+usd-core==25.11
+coacd==1.0.14
+trimesh==4.7.4
+scipy>=1.15,<2
+numpy>=2.0,<3
+pillow>=11,<14

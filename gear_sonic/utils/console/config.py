@@ -159,7 +159,10 @@ def fields(root: Path | None = None) -> list[dict]:
             ],
         ),
     ]
+    from gear_sonic.scene_modeling.configuration import FIELDS, WORKFLOWS
+    definitions.append(("modeling", "Scene 建模", FIELDS))
     choices = {
+        "modeling.workflow": WORKFLOWS,
         "task.capture_input": ["sequence", "teleop"],
         "task.outcome": ["unlabeled", "success", "failure"],
         "g1.camera_driver": ["realsense", "usb"],
@@ -193,7 +196,7 @@ def local_path_keys():
         'local.vla_sonic_obs', 'local.vla_initial_pose', 'local.ready_pose', 'local.sonic_root',
         'local.tensorrt', 'local.sonic_checkpoint', 'local.sonic_obs', 'local.sonic_planner',
         'local.sonic_motion', 'local.hand_config', 'local.xrt_root', 'local.xrt_program',
-        'local.calibration', 'local.input', 'setup.transfer_source',
+        'local.calibration', 'local.input', 'setup.transfer_source', 'modeling.bag', 'modeling.images', 'modeling.recipe',
     )
 
 
@@ -293,6 +296,8 @@ def validate(value: dict, *, check_devices=True) -> dict:
         [k for k in result if k.startswith("ports.")]
     ):
         raise ValueError("服务端口不能相互重复")
+    from gear_sonic.scene_modeling.configuration import validate as validate_modeling
+    validate_modeling(result)
     if result["task.fps"] != 50:
         raise ValueError("现有数据合同要求 50 Hz")
     if not 1 <= result["task.seconds"] <= 1800 or not 0 <= result["task.wait"] <= 3600:

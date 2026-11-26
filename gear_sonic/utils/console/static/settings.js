@@ -173,10 +173,14 @@ const ConsoleSettings = {
     const display=mode==="sim"?[section("仿真场景",[...(config["task.sim_scenes"]!==undefined?["@scene"]:[]),"task.headless"])]:[];
     switch (feature) {
       case "body": return [selector,...display];
+      case "decoupled": return mode==="real"
+        ? [selector]
+        : [selector,...display.map(s=>({...s,note:"默认 Balance；身体控制面板可切换行走、调整身高和躯干姿态。先在默认空地验证，保留窗口按 9 释放支撑；SpaceMouse 尚未接入。"}))];
       case "hands": return [selector,...display,section("选择操作",["task.pose",...(hasBody?["task.with_body"]:[])]),
         ...(config["task.pose"] === "targets" ? [section("指定角度",["@targets"])] : (config["task.hand_action"]!==undefined?[section("测试动作",["@hand_action"])]:[])),
         section("动作时间",["task.hand_seconds"])];
       case "scene": return [selector,...display];
+      case "modeling": return modelingSections();
       case "teleop": return [selector,...display];
       case "capture": return [selector,...display,section("录制内容",["task.prompt",...(hasBody?["task.depth"]:["task.capture_input"])],"每条录制保存后，在运行终端选择成功、失败或暂不标注，再继续下一条。"),section("时间与条数",["task.seconds","task.episodes","task.wait"]),
         section("保存位置",["task.name"])];

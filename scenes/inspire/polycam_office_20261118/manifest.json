@@ -1,0 +1,129 @@
+{
+  "name": "polycam_office_20261118",
+  "recipe": {
+    "name": "polycam_office_20261118",
+    "mesh": "outputs/scene_reconstruction/polycam_20261118_2043/mesh/mesh.obj",
+    "dataparser_transforms": "outputs/scene_reconstruction/polycam_20261118_2043/training/polycam_20261118_2043/depth-nerfacto/rgbd_run/dataparser_transforms.json",
+    "dataset_to_mujoco": [
+      [
+        -1,
+        0,
+        0,
+        1.4
+      ],
+      [
+        0,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0.93443
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "floor_z": 0,
+    "robot_translation": [
+      0,
+      0,
+      0
+    ],
+    "probe_start": [
+      1.85,
+      -0.35,
+      1.0
+    ],
+    "probe_surface_z": 0.69004,
+    "collision_input_faces": 60000,
+    "coacd": {
+      "threshold": 0.01,
+      "real_metric": true,
+      "max_convex_hull": -1,
+      "merge": false
+    },
+    "calibration": {
+      "scale_source": "Polycam sensor depth millimeters and AR camera poses",
+      "floor_source": "high confidence TSDF floor plane d=0.93443m in original Y-up frame",
+      "desk_height_source": "scan planar surface estimate 0.69004m, not the previous 0.72m table",
+      "robot_placement": "startup on extended floor facing +X toward scanned desk/chair",
+      "independent_measurements": false
+    },
+    "sources": [
+      "https://docs.nerf.studio/quickstart/export_geometry.html",
+      "https://github.com/SarahWeiii/CoACD"
+    ],
+    "collision_mesh": "outputs/scene_reconstruction/polycam_20261118_2043/mesh/poisson_mesh.ply"
+  },
+  "training_to_mujoco": [
+    [
+      -0.673127293586731,
+      0.0,
+      0.0,
+      0.9406629443168639
+    ],
+    [
+      0.0,
+      -0.673127293586731,
+      0.0,
+      -0.0217113234102726
+    ],
+    [
+      0.0,
+      0.0,
+      0.673127293586731,
+      0.9215266700837016
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "units": "meter",
+  "up_axis": "Z",
+  "visual_vertices": 599973,
+  "visual_faces": 199991,
+  "bounds_m": [
+    [
+      0.4429034950631574,
+      -0.821372320781748,
+      -0.0937933186015617
+    ],
+    [
+      2.535264723272172,
+      1.1271806453953417,
+      1.9681092616291886
+    ]
+  ],
+  "collision_method": "CoACD SIGGRAPH 2022",
+  "coacd": {
+    "threshold": 0.01,
+    "real_metric": true,
+    "preprocess_mode": "auto",
+    "preprocess_resolution": 80,
+    "resolution": 2000,
+    "mcts_nodes": 12,
+    "mcts_iterations": 80,
+    "mcts_max_depth": 3,
+    "max_convex_hull": -1,
+    "merge": false,
+    "decimate": true,
+    "max_ch_vertex": 128,
+    "seed": 0
+  },
+  "collision_parts": 6837,
+  "floor_model": "fitted plane extended for robot startup",
+  "source_neural_mesh": "/home/cici/projects/GrootReproucing/newbranch/GR00T-WholeBodyControl/outputs/scene_reconstruction/polycam_20261118_2043/mesh/mesh.obj",
+  "accuracy_measured": false,
+  "validation_status": "passed",
+  "purpose": "robot simulation workflow test"
+}

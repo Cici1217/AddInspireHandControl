@@ -1,0 +1,95 @@
+{
+  "mujoco_version": "3.12.0",
+  "robot_interface": "passed",
+  "nq": 60,
+  "nu": 41,
+  "nmesh": 6898,
+  "initial_robot_environment_penetrations": [],
+  "drop_tests": [
+    {
+      "name": "floor",
+      "start": [
+        -0.4,
+        0,
+        0.4
+      ],
+      "final_position": [
+        -0.4,
+        0.0,
+        0.024892244582815467
+      ],
+      "bottom_z": -0.00010775541718453449,
+      "expected_surface_z": 0.0,
+      "height_difference_m": 0.00010775541718453449,
+      "velocity_norm": 3.430650919237934e-12,
+      "finite": true,
+      "contacts": 4,
+      "simulated_seconds": 3,
+      "wall_seconds": 0.27661267400253564,
+      "passed": true
+    },
+    {
+      "name": "table",
+      "start": [
+        1.85,
+        -0.35,
+        1.0
+      ],
+      "final_position": [
+        1.8178999551837107,
+        -0.26227787242809,
+        0.7281561280745034
+      ],
+      "bottom_z": 0.694922455561172,
+      "expected_surface_z": 0.69004,
+      "height_difference_m": 0.004882455561172061,
+      "velocity_norm": 0.02474848813245276,
+      "finite": true,
+      "contacts": 4,
+      "simulated_seconds": 3,
+      "wall_seconds": 0.294761467986973,
+      "passed": true
+    }
+  ],
+  "approach_space_rays": [
+    {
+      "origin": [
+        0.1,
+        -0.3,
+        0.8
+      ],
+      "visual_hit_m": 1.8519796003966342,
+      "collision_hit_m": 1.8252642122756124,
+      "hit_distance_consistent": true
+    },
+    {
+      "origin": [
+        0.1,
+        0.0,
+        0.8
+      ],
+      "visual_hit_m": 0.8797939275684351,
+      "collision_hit_m": 0.8728484690400293,
+      "hit_distance_consistent": true
+    },
+    {
+      "origin": [
+        0.1,
+        0.3,
+        0.8
+      ],
+      "visual_hit_m": 1.7218009985988196,
+      "collision_hit_m": 1.6972577508445852,
+      "hit_distance_consistent": true
+    }
+  ],
+  "renders": [
+    "overview.png",
+    "robot_camera.png",
+    "collisions.png"
+  ],
+  "controller_standing_test": "not performed",
+  "hardware_control_sent": false,
+  "geometric_accuracy": "not independently measured",
+  "passed": true
+}

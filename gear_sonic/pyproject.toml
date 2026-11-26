@@ -43,6 +43,8 @@ teleop = [
 # MuJoCo simulation (run_sim_loop.py and related scripts)
 # Usage: pip install -e "gear_sonic[sim]"
 sim = [
+    "onnxruntime",
+    "gymnasium",
     "mujoco",
     "tyro",
     "pin",
@@ -113,7 +115,7 @@ include = ["gear_sonic*"]
 include-package-data = true
 
 [tool.setuptools.package-data]
-gear_sonic = ["py.typed", "**/*.json", "**/*.yaml", "data/end_effectors/*.xml", "utils/console/static/*.html", "utils/console/static/*.css", "utils/console/static/*.js"]
+gear_sonic = ["py.typed", "**/*.json", "**/*.yaml", "data/end_effectors/*.xml", "utils/console/static/*.html", "utils/console/static/*.css", "utils/console/static/*.js", "scene_modeling/ui/*.js", "scene_modeling/ui/*.css", "scene_modeling/editor/*.js", "scene_modeling/editor/*.css", "scene_modeling/legacy/*.json", "scene_modeling/*.txt", "scene_modeling/*.lock", "scene_modeling/*.md", "scene_modeling/docs/*.md", "scene_modeling/docs/*.txt", "scene_modeling/docs/*.csv"]
 
 [tool.setuptools.dynamic]
 version = {attr = "gear_sonic.version.VERSION"}

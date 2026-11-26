@@ -130,6 +130,39 @@ def run(args, config):
     started = time.monotonic()
     hand = body = None
     finished = False
+    trace_dir = Path(args.trace_dir) if getattr(args, 'trace_dir', None) else None
+    trace = None
+    trace_queue = trace_thread = None
+    trace_errors = []
+    if trace_dir:
+        import queue
+        import threading
+        trace_dir.mkdir(parents=True, exist_ok=False)
+        trace = (trace_dir/'events.jsonl').open('w')
+        trace_queue = queue.Queue(maxsize=32)
+        def write_arrays():
+            while True:
+                item = trace_queue.get()
+                try:
+                    if item is None:
+                        return
+                    name, arrays = item
+                    np.savez_compressed(trace_dir/name, **arrays)
+                except Exception as exc:
+                    trace_errors.append(str(exc))
+                finally:
+                    trace_queue.task_done()
+        trace_thread = threading.Thread(target=write_arrays, daemon=True)
+        trace_thread.start()
+    def event(kind, **values):
+        if trace:
+            trace.write(json.dumps({'event': kind, 'monotonic_ns': time.monotonic_ns(), **values},
+                                   default=lambda a: a.tolist() if isinstance(a, np.ndarray) else str(a))+'\n')
+    def trace_result(result):
+        if trace_dir:
+            trace_queue.put_nowait((f'chunk_{result.generation:04d}.npz', vars(result.chunk)))
+            event('chunk', generation=result.generation, submitted_ns=result.submitted_monotonic_ns,
+                  completed_ns=result.completed_monotonic_ns, info=result.info)
     try:
         with DeviceLease(config, 'vla_shadow' if args.shadow else 'vla'), ExitStack() as owned:
             hand = config.create(); owned.callback(hand.close); hand.connect()
@@ -216,7 +249,13 @@ def run(args, config):
 
             def observation():
                 state = feedback()
-                return builder.build(body.state, state, time.monotonic_ns())
+                obs = builder.build(body.state, state, time.monotonic_ns())
+                if obs is not None and trace_dir:
+                    index = report['policy_requests']
+                    trace_queue.put_nowait((f'observation_{index:04d}.npz',
+                                          {'ego_view':obs['video']['ego_view'], **obs['state']}))
+                    event('observation', index=index, camera_timestamp=builder.last_timestamp)
+                return obs
 
             def initial_result():
                 state = feedback()
@@ -239,6 +278,7 @@ def run(args, config):
                         validate_result(result, hand, guard)
                         guard.validate_transition(result.chunk.motion_token[0])
                         report['policy_results'] += 1
+                        trace_result(result)
                         return result
                     time.sleep(.02)
                 raise TimeoutError('waiting for fresh camera / first RTC policy result')
@@ -261,6 +301,8 @@ def run(args, config):
             body.token(first.chunk.motion_token[0], 0); time.sleep(.02)
             body.command(planner=False); body.pose_selected=True
             print('VLA_STARTED 身体与双手以 50 Hz 执行；Ctrl+C 停止。', flush=True)
+            report['stream_start_monotonic_ns'] = time.monotonic_ns()
+            event('started')
             previous = hold
             last_sent_ns = time.monotonic_ns()
             stream_start = deadline = time.monotonic()
@@ -278,6 +320,7 @@ def run(args, config):
                     guard.validate_transition(candidate.sample().motion_token)
                     timeline = candidate
                     report['policy_results'] += 1
+                    trace_result(result)
                     print(f'VLA_CHUNK generation={result.generation} latency_ms={activation.latency_s*1000:.1f} skipped={activation.skipped_frames}', flush=True)
                 action = timeline.sample()
                 overlap = HORIZON-action.chunk_index
@@ -296,11 +339,18 @@ def run(args, config):
                 last_sent_ns = hand.send_action(limited).submitted_monotonic_ns
                 body.token(action.motion_token, report['frames_sent']+1)
                 previous=limited; report['frames_sent'] += 1
+                event('action', frame=report['frames_sent'], generation=action.generation,
+                      chunk_index=action.chunk_index, token=action.motion_token,
+                      desired={k:list(v) for k,v in desired.values.items()},
+                      limited={k:list(v) for k,v in limited.values.items()},
+                      raw_hands=getattr(hand, 'raw_feedback_values', None), lateness_s=late)
                 if report['frames_sent']%RATE == 0:
                     print(f'VLA_PROGRESS frames={report["frames_sent"]} seconds={time.monotonic()-stream_start:.1f}', flush=True)
                 deadline += 1/RATE
                 time.sleep(max(0.,deadline-time.monotonic()))
             report['command_hz'] = report['frames_sent']/(time.monotonic()-stream_start)
+            report['stream_end_monotonic_ns'] = time.monotonic_ns()
+            event('ended')
             for index in range(40):
                 idle(); feedback(); hand.send_action(previous)
                 if index<3: body.command(planner=True)
@@ -313,6 +363,15 @@ def run(args, config):
     finally:
         report['elapsed_s'] = time.monotonic()-started
         report['maximum_token_step'] = guard.maximum_observed_step
+        if hand is not None:
+            report['sim_feedback_projection_count'] = getattr(hand, 'sim_feedback_projection_count', 0)
+            report['sim_feedback_max_projection_rad'] = getattr(hand, 'sim_feedback_max_projection_rad', 0.)
+        if trace:
+            event('finished', completed=report['completed'], error=report.get('error'))
+            trace.close()
+            trace_queue.put(None)
+            trace_thread.join()
+            report['trace_errors'] = trace_errors
         atomic_json(output, report)
         print(f'VLA_REPORT {output}', flush=True)
     return report

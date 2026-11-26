@@ -1,0 +1,180 @@
+<mujoco model="Rigid tabletop static environment: 0.72m table confirmed, other dimensions estimated">
+  <compiler meshdir="../../../gear_sonic/devices/inspire/assets/meshes" />
+  <option timestep=".001" integrator="implicitfast" cone="elliptic" impratio="5" />
+  <statistic center="0.35 0 0.8" extent="1.7" />
+  <visual>
+    <global offwidth="1280" offheight="960" azimuth="145" elevation="-22" />
+    <quality shadowsize="4096" offsamples="4" />
+    <headlight diffuse="0.4 0.4 0.4" ambient="0.35 0.35 0.35" specular="0.08 0.08 0.08" />
+  </visual>
+  <default>
+    <default class="support">
+      <geom contype="1" conaffinity="3" condim="3" friction="0.8 0.006 0.0004" solref="0.008 1" solimp="0.95 0.99 0.001" />
+    </default>
+  </default>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.22 0.23 0.25" rgb2="0.12 0.13 0.15" width="512" height="3072" />
+    <texture name="screen_fabric" type="2d" file="../grape_grasp/assets/fabric.png" />
+    <material name="screen_fabric" texture="screen_fabric" texrepeat="1 3" specular=".08" shininess=".12" />
+    <texture name="carpet" type="2d" file="../grape_grasp/assets/carpet.png" />
+    <material name="carpet" texture="carpet" texrepeat="8 8" specular=".08" shininess=".12" />
+    <texture name="light_wood" type="2d" file="../grape_grasp/assets/wood.png" />
+    <material name="light_wood" texture="light_wood" texrepeat="1 1" specular=".08" shininess=".12" />
+    <material name="dark_edge" rgba="0.06 0.065 0.06 1" specular="0.15" shininess=".25" />
+    <material name="steel" rgba="0.43 0.46 0.48 1" specular="0.55" shininess=".25" />
+    <material name="screen_frame" rgba="0.58 0.55 0.43 1" specular="0.12" shininess=".25" />
+    <material name="wheel" rgba="0.035 0.038 0.035 1" specular="0.12" shininess=".25" />
+    <mesh name="table_contact_00" vertex="-0.195 -0.4 -0.018 0.195 -0.4 -0.018 0.23444053 -0.38333333 -0.018 -0.23407434 -0.38333333 -0.018 -0.195 -0.4 0 0.195 -0.4 0 0.23444053 -0.38333333 0 -0.23407434 -0.38333333 0" />
+    <mesh name="table_contact_01" vertex="-0.23407434 -0.38333333 -0.018 0.23444053 -0.38333333 -0.018 0.2455525 -0.36666667 -0.018 -0.24414939 -0.36666667 -0.018 -0.23407434 -0.38333333 0 0.23444053 -0.38333333 0 0.2455525 -0.36666667 0 -0.24414939 -0.36666667 0" />
+    <mesh name="table_contact_02" vertex="-0.24414939 -0.36666667 -0.018 0.2455525 -0.36666667 -0.018 0.24977226 -0.35 -0.018 -0.24675102 -0.35 -0.018 -0.24414939 -0.36666667 0 0.2455525 -0.36666667 0 0.24977226 -0.35 0 -0.24675102 -0.35 0" />
+    <mesh name="table_contact_03" vertex="-0.24675102 -0.35 -0.018 0.24977226 -0.35 -0.018 0.25 -0.33333333 -0.018 -0.24486497 -0.33333333 -0.018 -0.24675102 -0.35 0 0.24977226 -0.35 0 0.25 -0.33333333 0 -0.24486497 -0.33333333 0" />
+    <mesh name="table_contact_04" vertex="-0.24486497 -0.33333333 -0.018 0.25 -0.33333333 -0.018 0.25 -0.31666667 -0.018 -0.24233707 -0.31666667 -0.018 -0.24486497 -0.33333333 0 0.25 -0.33333333 0 0.25 -0.31666667 0 -0.24233707 -0.31666667 0" />
+    <mesh name="table_contact_05" vertex="-0.24233707 -0.31666667 -0.018 0.25 -0.31666667 -0.018 0.25 -0.3 -0.018 -0.23947266 -0.3 -0.018 -0.24233707 -0.31666667 0 0.25 -0.31666667 0 0.25 -0.3 0 -0.23947266 -0.3 0" />
+    <mesh name="table_contact_06" vertex="-0.23947266 -0.3 -0.018 0.25 -0.3 -0.018 0.25 -0.28333333 -0.018 -0.23634532 -0.28333333 -0.018 -0.23947266 -0.3 0 0.25 -0.3 0 0.25 -0.28333333 0 -0.23634532 -0.28333333 0" />
+    <mesh name="table_contact_07" vertex="-0.23634532 -0.28333333 -0.018 0.25 -0.28333333 -0.018 0.25 -0.26666667 -0.018 -0.23302469 -0.26666667 -0.018 -0.23634532 -0.28333333 0 0.25 -0.28333333 0 0.25 -0.26666667 0 -0.23302469 -0.26666667 0" />
+    <mesh name="table_contact_08" vertex="-0.23302469 -0.26666667 -0.018 0.25 -0.26666667 -0.018 0.25 -0.25 -0.018 -0.22957642 -0.25 -0.018 -0.23302469 -0.26666667 0 0.25 -0.26666667 0 0.25 -0.25 0 -0.22957642 -0.25 0" />
+    <mesh name="table_contact_09" vertex="-0.22957642 -0.25 -0.018 0.25 -0.25 -0.018 0.25 -0.23333333 -0.018 -0.22606216 -0.23333333 -0.018 -0.22957642 -0.25 0 0.25 -0.25 0 0.25 -0.23333333 0 -0.22606216 -0.23333333 0" />
+    <mesh name="table_contact_10" vertex="-0.22606216 -0.23333333 -0.018 0.25 -0.23333333 -0.018 0.25 -0.21666667 -0.018 -0.22253962 -0.21666667 -0.018 -0.22606216 -0.23333333 0 0.25 -0.23333333 0 0.25 -0.21666667 0 -0.22253962 -0.21666667 0" />
+    <mesh name="table_contact_11" vertex="-0.22253962 -0.21666667 -0.018 0.25 -0.21666667 -0.018 0.25 -0.2 -0.018 -0.2190625 -0.2 -0.018 -0.22253962 -0.21666667 0 0.25 -0.21666667 0 0.25 -0.2 0 -0.2190625 -0.2 0" />
+    <mesh name="table_contact_12" vertex="-0.2190625 -0.2 -0.018 0.25 -0.2 -0.018 0.25 -0.18333333 -0.018 -0.21568053 -0.18333333 -0.018 -0.2190625 -0.2 0 0.25 -0.2 0 0.25 -0.18333333 0 -0.21568053 -0.18333333 0" />
+    <mesh name="table_contact_13" vertex="-0.21568053 -0.18333333 -0.018 0.25 -0.18333333 -0.018 0.25 -0.16666667 -0.018 -0.21243948 -0.16666667 -0.018 -0.21568053 -0.18333333 0 0.25 -0.18333333 0 0.25 -0.16666667 0 -0.21243948 -0.16666667 0" />
+    <mesh name="table_contact_14" vertex="-0.21243948 -0.16666667 -0.018 0.25 -0.16666667 -0.018 0.25 -0.15 -0.018 -0.2093811 -0.15 -0.018 -0.21243948 -0.16666667 0 0.25 -0.16666667 0 0.25 -0.15 0 -0.2093811 -0.15 0" />
+    <mesh name="table_contact_15" vertex="-0.2093811 -0.15 -0.018 0.25 -0.15 -0.018 0.25 -0.13333333 -0.018 -0.20654321 -0.13333333 -0.018 -0.2093811 -0.15 0 0.25 -0.15 0 0.25 -0.13333333 0 -0.20654321 -0.13333333 0" />
+    <mesh name="table_contact_16" vertex="-0.20654321 -0.13333333 -0.018 0.25 -0.13333333 -0.018 0.25 -0.11666667 -0.018 -0.20395961 -0.11666667 -0.018 -0.20654321 -0.13333333 0 0.25 -0.13333333 0 0.25 -0.11666667 0 -0.20395961 -0.11666667 0" />
+    <mesh name="table_contact_17" vertex="-0.20395961 -0.11666667 -0.018 0.25 -0.11666667 -0.018 0.25 -0.1 -0.018 -0.20166016 -0.1 -0.018 -0.20395961 -0.11666667 0 0.25 -0.11666667 0 0.25 -0.1 0 -0.20166016 -0.1 0" />
+    <mesh name="table_contact_18" vertex="-0.20166016 -0.1 -0.018 0.25 -0.1 -0.018 0.25 -0.083333333 -0.018 -0.1996707 -0.083333333 -0.018 -0.20166016 -0.1 0 0.25 -0.1 0 0.25 -0.083333333 0 -0.1996707 -0.083333333 0" />
+    <mesh name="table_contact_19" vertex="-0.1996707 -0.083333333 -0.018 0.25 -0.083333333 -0.018 0.25 -0.066666667 -0.018 -0.19801312 -0.066666667 -0.018 -0.1996707 -0.083333333 0 0.25 -0.083333333 0 0.25 -0.066666667 0 -0.19801312 -0.066666667 0" />
+    <mesh name="table_contact_20" vertex="-0.19801312 -0.066666667 -0.018 0.25 -0.066666667 -0.018 0.25 -0.05 -0.018 -0.19670532 -0.05 -0.018 -0.19801312 -0.066666667 0 0.25 -0.066666667 0 0.25 -0.05 0 -0.19670532 -0.05 0" />
+    <mesh name="table_contact_21" vertex="-0.19670532 -0.05 -0.018 0.25 -0.05 -0.018 0.25 -0.033333333 -0.018 -0.19576124 -0.033333333 -0.018 -0.19670532 -0.05 0 0.25 -0.05 0 0.25 -0.033333333 0 -0.19576124 -0.033333333 0" />
+    <mesh name="table_contact_22" vertex="-0.19576124 -0.033333333 -0.018 0.25 -0.033333333 -0.018 0.25 -0.016666667 -0.018 -0.19519081 -0.016666667 -0.018 -0.19576124 -0.033333333 0 0.25 -0.033333333 0 0.25 -0.016666667 0 -0.19519081 -0.016666667 0" />
+    <mesh name="table_contact_23" vertex="-0.19519081 -0.016666667 -0.018 0.25 -0.016666667 -0.018 0.25 0 -0.018 -0.195 0 -0.018 -0.19519081 -0.016666667 0 0.25 -0.016666667 0 0.25 0 0 -0.195 0 0" />
+    <mesh name="table_contact_24" vertex="-0.195 0 -0.018 0.25 0 -0.018 0.25 0.016666667 -0.018 -0.19519081 0.016666667 -0.018 -0.195 0 0 0.25 0 0 0.25 0.016666667 0 -0.19519081 0.016666667 0" />
+    <mesh name="table_contact_25" vertex="-0.19519081 0.016666667 -0.018 0.25 0.016666667 -0.018 0.25 0.033333333 -0.018 -0.19576124 0.033333333 -0.018 -0.19519081 0.016666667 0 0.25 0.016666667 0 0.25 0.033333333 0 -0.19576124 0.033333333 0" />
+    <mesh name="table_contact_26" vertex="-0.19576124 0.033333333 -0.018 0.25 0.033333333 -0.018 0.25 0.05 -0.018 -0.19670532 0.05 -0.018 -0.19576124 0.033333333 0 0.25 0.033333333 0 0.25 0.05 0 -0.19670532 0.05 0" />
+    <mesh name="table_contact_27" vertex="-0.19670532 0.05 -0.018 0.25 0.05 -0.018 0.25 0.066666667 -0.018 -0.19801312 0.066666667 -0.018 -0.19670532 0.05 0 0.25 0.05 0 0.25 0.066666667 0 -0.19801312 0.066666667 0" />
+    <mesh name="table_contact_28" vertex="-0.19801312 0.066666667 -0.018 0.25 0.066666667 -0.018 0.25 0.083333333 -0.018 -0.1996707 0.083333333 -0.018 -0.19801312 0.066666667 0 0.25 0.066666667 0 0.25 0.083333333 0 -0.1996707 0.083333333 0" />
+    <mesh name="table_contact_29" vertex="-0.1996707 0.083333333 -0.018 0.25 0.083333333 -0.018 0.25 0.1 -0.018 -0.20166016 0.1 -0.018 -0.1996707 0.083333333 0 0.25 0.083333333 0 0.25 0.1 0 -0.20166016 0.1 0" />
+    <mesh name="table_contact_30" vertex="-0.20166016 0.1 -0.018 0.25 0.1 -0.018 0.25 0.11666667 -0.018 -0.20395961 0.11666667 -0.018 -0.20166016 0.1 0 0.25 0.1 0 0.25 0.11666667 0 -0.20395961 0.11666667 0" />
+    <mesh name="table_contact_31" vertex="-0.20395961 0.11666667 -0.018 0.25 0.11666667 -0.018 0.25 0.13333333 -0.018 -0.20654321 0.13333333 -0.018 -0.20395961 0.11666667 0 0.25 0.11666667 0 0.25 0.13333333 0 -0.20654321 0.13333333 0" />
+    <mesh name="table_contact_32" vertex="-0.20654321 0.13333333 -0.018 0.25 0.13333333 -0.018 0.25 0.15 -0.018 -0.2093811 0.15 -0.018 -0.20654321 0.13333333 0 0.25 0.13333333 0 0.25 0.15 0 -0.2093811 0.15 0" />
+    <mesh name="table_contact_33" vertex="-0.2093811 0.15 -0.018 0.25 0.15 -0.018 0.25 0.16666667 -0.018 -0.21243948 0.16666667 -0.018 -0.2093811 0.15 0 0.25 0.15 0 0.25 0.16666667 0 -0.21243948 0.16666667 0" />
+    <mesh name="table_contact_34" vertex="-0.21243948 0.16666667 -0.018 0.25 0.16666667 -0.018 0.25 0.18333333 -0.018 -0.21568053 0.18333333 -0.018 -0.21243948 0.16666667 0 0.25 0.16666667 0 0.25 0.18333333 0 -0.21568053 0.18333333 0" />
+    <mesh name="table_contact_35" vertex="-0.21568053 0.18333333 -0.018 0.25 0.18333333 -0.018 0.25 0.2 -0.018 -0.2190625 0.2 -0.018 -0.21568053 0.18333333 0 0.25 0.18333333 0 0.25 0.2 0 -0.2190625 0.2 0" />
+    <mesh name="table_contact_36" vertex="-0.2190625 0.2 -0.018 0.25 0.2 -0.018 0.25 0.21666667 -0.018 -0.22253962 0.21666667 -0.018 -0.2190625 0.2 0 0.25 0.2 0 0.25 0.21666667 0 -0.22253962 0.21666667 0" />
+    <mesh name="table_contact_37" vertex="-0.22253962 0.21666667 -0.018 0.25 0.21666667 -0.018 0.25 0.23333333 -0.018 -0.22606216 0.23333333 -0.018 -0.22253962 0.21666667 0 0.25 0.21666667 0 0.25 0.23333333 0 -0.22606216 0.23333333 0" />
+    <mesh name="table_contact_38" vertex="-0.22606216 0.23333333 -0.018 0.25 0.23333333 -0.018 0.25 0.25 -0.018 -0.22957642 0.25 -0.018 -0.22606216 0.23333333 0 0.25 0.23333333 0 0.25 0.25 0 -0.22957642 0.25 0" />
+    <mesh name="table_contact_39" vertex="-0.22957642 0.25 -0.018 0.25 0.25 -0.018 0.25 0.26666667 -0.018 -0.23302469 0.26666667 -0.018 -0.22957642 0.25 0 0.25 0.25 0 0.25 0.26666667 0 -0.23302469 0.26666667 0" />
+    <mesh name="table_contact_40" vertex="-0.23302469 0.26666667 -0.018 0.25 0.26666667 -0.018 0.25 0.28333333 -0.018 -0.23634532 0.28333333 -0.018 -0.23302469 0.26666667 0 0.25 0.26666667 0 0.25 0.28333333 0 -0.23634532 0.28333333 0" />
+    <mesh name="table_contact_41" vertex="-0.23634532 0.28333333 -0.018 0.25 0.28333333 -0.018 0.25 0.3 -0.018 -0.23947266 0.3 -0.018 -0.23634532 0.28333333 0 0.25 0.28333333 0 0.25 0.3 0 -0.23947266 0.3 0" />
+    <mesh name="table_contact_42" vertex="-0.23947266 0.3 -0.018 0.25 0.3 -0.018 0.25 0.31666667 -0.018 -0.24233707 0.31666667 -0.018 -0.23947266 0.3 0 0.25 0.3 0 0.25 0.31666667 0 -0.24233707 0.31666667 0" />
+    <mesh name="table_contact_43" vertex="-0.24233707 0.31666667 -0.018 0.25 0.31666667 -0.018 0.25 0.33333333 -0.018 -0.24486497 0.33333333 -0.018 -0.24233707 0.31666667 0 0.25 0.31666667 0 0.25 0.33333333 0 -0.24486497 0.33333333 0" />
+    <mesh name="table_contact_44" vertex="-0.24486497 0.33333333 -0.018 0.25 0.33333333 -0.018 0.24977226 0.35 -0.018 -0.24675102 0.35 -0.018 -0.24486497 0.33333333 0 0.25 0.33333333 0 0.24977226 0.35 0 -0.24675102 0.35 0" />
+    <mesh name="table_contact_45" vertex="-0.24675102 0.35 -0.018 0.24977226 0.35 -0.018 0.2455525 0.36666667 -0.018 -0.24414939 0.36666667 -0.018 -0.24675102 0.35 0 0.24977226 0.35 0 0.2455525 0.36666667 0 -0.24414939 0.36666667 0" />
+    <mesh name="table_contact_46" vertex="-0.24414939 0.36666667 -0.018 0.2455525 0.36666667 -0.018 0.23444053 0.38333333 -0.018 -0.23407434 0.38333333 -0.018 -0.24414939 0.36666667 0 0.2455525 0.36666667 0 0.23444053 0.38333333 0 -0.23407434 0.38333333 0" />
+    <mesh name="table_contact_47" vertex="-0.23407434 0.38333333 -0.018 0.23444053 0.38333333 -0.018 0.195 0.4 -0.018 -0.195 0.4 -0.018 -0.23407434 0.38333333 0 0.23444053 0.38333333 0 0.195 0.4 0 -0.195 0.4 0" />
+    <mesh name="table_top" file="../../../../../scenes/inspire/grape_grasp/assets/table_top.obj" inertia="shell" />
+    <mesh name="table_edge" file="../../../../../scenes/inspire/grape_grasp/assets/table_edge.obj" inertia="shell" />
+    <mesh name="table_bottom" file="../../../../../scenes/inspire/grape_grasp/assets/table_bottom.obj" inertia="shell" />
+  </asset>
+  <worldbody>
+    <light pos="-0.4 -0.2 2.8" dir="0.25 0.1 -1" diffuse="0.65 0.64 0.6" castshadow="false" />
+    <light pos="0.3 1.5 2.3" dir="0 -1 -1" diffuse="0.3 0.32 0.35" castshadow="false" />
+    <geom name="floor" type="plane" size="3 3 0.02" material="carpet" class="support" />
+    <body name="work_table" pos="0.52 0 0.72">
+      <geom name="table_surface_00" type="mesh" mesh="table_contact_00" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_01" type="mesh" mesh="table_contact_01" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_02" type="mesh" mesh="table_contact_02" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_03" type="mesh" mesh="table_contact_03" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_04" type="mesh" mesh="table_contact_04" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_05" type="mesh" mesh="table_contact_05" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_06" type="mesh" mesh="table_contact_06" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_07" type="mesh" mesh="table_contact_07" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_08" type="mesh" mesh="table_contact_08" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_09" type="mesh" mesh="table_contact_09" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_10" type="mesh" mesh="table_contact_10" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_11" type="mesh" mesh="table_contact_11" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_12" type="mesh" mesh="table_contact_12" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_13" type="mesh" mesh="table_contact_13" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_14" type="mesh" mesh="table_contact_14" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_15" type="mesh" mesh="table_contact_15" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_16" type="mesh" mesh="table_contact_16" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_17" type="mesh" mesh="table_contact_17" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_18" type="mesh" mesh="table_contact_18" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_19" type="mesh" mesh="table_contact_19" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_20" type="mesh" mesh="table_contact_20" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_21" type="mesh" mesh="table_contact_21" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_22" type="mesh" mesh="table_contact_22" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_23" type="mesh" mesh="table_contact_23" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_24" type="mesh" mesh="table_contact_24" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_25" type="mesh" mesh="table_contact_25" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_26" type="mesh" mesh="table_contact_26" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_27" type="mesh" mesh="table_contact_27" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_28" type="mesh" mesh="table_contact_28" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_29" type="mesh" mesh="table_contact_29" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_30" type="mesh" mesh="table_contact_30" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_31" type="mesh" mesh="table_contact_31" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_32" type="mesh" mesh="table_contact_32" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_33" type="mesh" mesh="table_contact_33" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_34" type="mesh" mesh="table_contact_34" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_35" type="mesh" mesh="table_contact_35" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_36" type="mesh" mesh="table_contact_36" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_37" type="mesh" mesh="table_contact_37" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_38" type="mesh" mesh="table_contact_38" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_39" type="mesh" mesh="table_contact_39" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_40" type="mesh" mesh="table_contact_40" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_41" type="mesh" mesh="table_contact_41" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_42" type="mesh" mesh="table_contact_42" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_43" type="mesh" mesh="table_contact_43" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_44" type="mesh" mesh="table_contact_44" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_45" type="mesh" mesh="table_contact_45" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_46" type="mesh" mesh="table_contact_46" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_surface_47" type="mesh" mesh="table_contact_47" class="support" group="3" rgba="0 0 0 0" />
+      <geom name="table_top" type="mesh" mesh="table_top" material="light_wood" contype="0" conaffinity="0" group="1" />
+      <geom name="table_edge" type="mesh" mesh="table_edge" material="dark_edge" contype="0" conaffinity="0" group="1" />
+      <geom type="mesh" mesh="table_bottom" material="light_wood" contype="0" conaffinity="0" group="1" />
+      <geom name="table_leg_-1_-0.13" type="capsule" fromto="-0.13 -0.335 -0.027 -0.185 -0.335 -0.655" size=".013" material="steel" class="support" />
+      <geom type="cylinder" pos="-0.185 -0.335 -0.694" size="0.026 0.012" euler="1.5707963 0 0" material="wheel" class="support" />
+      <geom name="table_leg_-1_0.14" type="capsule" fromto="0.14 -0.335 -0.027 0.195 -0.335 -0.655" size=".013" material="steel" class="support" />
+      <geom type="cylinder" pos="0.195 -0.335 -0.694" size="0.026 0.012" euler="1.5707963 0 0" material="wheel" class="support" />
+      <geom type="capsule" fromto="-0.18 -0.335 -0.6 0.19 -0.335 -0.6" size=".011" material="steel" class="support" />
+      <geom name="table_leg_1_-0.13" type="capsule" fromto="-0.13 0.335 -0.027 -0.185 0.335 -0.655" size=".013" material="steel" class="support" />
+      <geom type="cylinder" pos="-0.185 0.335 -0.694" size="0.026 0.012" euler="1.5707963 0 0" material="wheel" class="support" />
+      <geom name="table_leg_1_0.14" type="capsule" fromto="0.14 0.335 -0.027 0.195 0.335 -0.655" size=".013" material="steel" class="support" />
+      <geom type="cylinder" pos="0.195 0.335 -0.694" size="0.026 0.012" euler="1.5707963 0 0" material="wheel" class="support" />
+      <geom type="capsule" fromto="-0.18 0.335 -0.6 0.19 0.335 -0.6" size=".011" material="steel" class="support" />
+      <geom type="capsule" fromto="0.13 -0.33 -0.06 0.13 0.33 -0.06" size=".012" material="steel" class="support" />
+    </body>
+    <body name="folding_screen_0" pos="0.77 0.665 0.925" euler="0 0 -1.0269639">
+      <geom type="box" size="0.25124689 0.009 0.9" material="screen_fabric" class="support" />
+      <geom type="capsule" fromto="-0.25124689 0 -0.9 -0.25124689 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="0.25124689 0 -0.9 0.25124689 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.25124689 0 -0.9 0.25124689 0 -0.9" size=".006" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.25124689 0 0.9 0.25124689 0 0.9" size=".006" material="screen_frame" class="support" />
+    </body>
+    <body name="folding_screen_1" pos="0.94 0.225 0.925" euler="0 0 -1.3948567">
+      <geom type="box" size="0.2285279 0.009 0.9" material="screen_fabric" class="support" />
+      <geom type="capsule" fromto="-0.2285279 0 -0.9 -0.2285279 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="0.2285279 0 -0.9 0.2285279 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.2285279 0 -0.9 0.2285279 0 -0.9" size=".006" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.2285279 0 0.9 0.2285279 0 0.9" size=".006" material="screen_frame" class="support" />
+    </body>
+    <body name="folding_screen_2" pos="0.945 -0.225 0.925" euler="0 0 -1.7251151">
+      <geom type="box" size="0.22770595 0.009 0.9" material="screen_fabric" class="support" />
+      <geom type="capsule" fromto="-0.22770595 0 -0.9 -0.22770595 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="0.22770595 0 -0.9 0.22770595 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.22770595 0 -0.9 0.22770595 0 -0.9" size=".006" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.22770595 0 0.9 0.22770595 0 0.9" size=".006" material="screen_frame" class="support" />
+    </body>
+    <body name="folding_screen_3" pos="0.78 -0.655 0.925" euler="0 0 -2.1359458">
+      <geom type="box" size="0.24274472 0.009 0.9" material="screen_fabric" class="support" />
+      <geom type="capsule" fromto="-0.24274472 0 -0.9 -0.24274472 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="0.24274472 0 -0.9 0.24274472 0 0.9" size=".007" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.24274472 0 -0.9 0.24274472 0 -0.9" size=".006" material="screen_frame" class="support" />
+      <geom type="capsule" fromto="-0.24274472 0 0.9 0.24274472 0 0.9" size=".006" material="screen_frame" class="support" />
+    </body>
+    <camera name="environment_overview" pos="-1.55 2.1 1.65" xyaxes="-0.729320559 -0.684172144 0 0.193704625 -0.206487164 0.959083713" fovy="48" />
+    <camera name="environment_side" pos="-0.1 2.3 1.18" xyaxes="-0.977176364 -0.212429644 0 0.0355907947 -0.163717656 0.985865013" fovy="47" />
+    <camera name="cup_detail" pos="0.49 -0.78 1" xyaxes="1 0 -0 0 0.24904104 0.968492933" fovy="32" />
+    <camera name="cup_handle_side" pos="-0.15 -0.12 0.91" xyaxes="0.0312347524 -0.999512076 0 0.123914655 0.00387233297 0.992285324" fovy="31" />
+  </worldbody>
+</mujoco>

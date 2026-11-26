@@ -1,0 +1,38 @@
+Polycam RGB-D → 神经训练 → MuJoCo：办公桌流程测试
+
+已完成：89 帧原始 RGB、相机位姿与高置信度深度；depth-nerfacto 30,000 步；Poisson 网格与纹理；G1 + Inspire 场景。
+
+打开：http://127.0.0.1:8767/#modeling
+选择「导出与查看 MuJoCo 场景」→「选用此场景 → 身体控制」。
+启动身体控制按原流程；MuJoCo 窗口按 9 释放支撑的操作保持原样。
+本次离线检查未运行 SONIC 站立或 VLA 抓取任务。
+
+场景：/home/cici/projects/GrootReproucing/newbranch/GR00T-WholeBodyControl/scenes/inspire/polycam_office_20261118/scene.xml
+静态环境：environment.xml；落物检查场景：inspection.xml。
+扫描中的桌子、椅子、显示器等均为静态环境组件。
+模型共 199991 个显示三角形、6837 个 CoACD 碰撞组件。
+完整 Poisson 主网格保存在 /home/cici/projects/GrootReproucing/newbranch/GR00T-WholeBodyControl/outputs/scene_reconstruction/polycam_20261118_2043/mesh/poisson_mesh.ply。
+米制来自 Polycam 原始传感器深度与相机轨迹，已恢复 Nerfstudio 的缩放和平移；MuJoCo 为 Z-up。
+地面使用扫描拟合高度的平面，并延伸到机器人起始区域；办公桌高度扫描估计约 69 cm。
+
+验证：机器人关节、执行器、传感器接口通过；无初始机器人/环境穿插；地面、桌面各 3 秒落物通过；3 条接近方向射线对照通过；浏览器预览和场景选择通过。
+桌面落物底面与扫描平面的高度差约 4.9 mm。这是仿真内部检查，不是实物扫描精度。
+初版将凸分解数量限制为 192，造成约 15 cm 的提前阻挡，已弃用；最终取消组件数上限和合并。
+
+保留视角评估：PSNR 17.30 dB，SSIM 0.624，LPIPS 0.392。
+官方评估仅在有效深度上计算 depth_mse，并换算为射线距离；本次均值为 0.6312（训练坐标尺度平方），显示保留视角仍有较大深度误差。该指标不是独立实物量测精度。
+本次模型仍有孔洞、粗糙表面和悬浮碎片；尚未测得 0.5 mm 级几何精度。
+
+方法对应：
+1. ns-process-data polycam、depth-nerfacto（DS-NeRF 深度监督）、Poisson 导出：Nerfstudio 官方实现。
+2. 置信度筛选、米制坐标恢复、MuJoCo XML、机器人接入与验收：本项目实现。
+3. 碰撞凸分解：CoACD，SIGGRAPH 2022。
+这不是 Neural RGB-D Surface Reconstruction (CVPR 2022) 的复现，也不是 RialTo Isaac Sim 实验的逐项复现。
+
+重现本次网格导出的精确命令见 export_run.json，训练命令见 training_run.json。
+可复用命令与网页入口说明见项目 scenes/README.md。
+
+https://docs.nerf.studio/quickstart/data_conventions.html
+https://github.com/nerfstudio-project/nerfstudio/blob/main/nerfstudio/models/depth_nerfacto.py
+https://docs.nerf.studio/quickstart/export_geometry.html
+https://github.com/SarahWeiii/CoACD

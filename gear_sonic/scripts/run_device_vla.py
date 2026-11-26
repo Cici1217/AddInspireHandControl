@@ -26,6 +26,7 @@ def build_parser():
     parser.add_argument('--shadow', action='store_true', help='Read observations and check one policy reply without control writes')
     parser.add_argument('--execute', action='store_true', help='Connect; Enter gates start standing and then policy control')
     parser.add_argument('--auto-start', action='store_true', help='Local simulation tests only')
+    parser.add_argument('--trace-dir', help='Optional directory for policy inputs, chunks and executed actions')
     return parser
 
 

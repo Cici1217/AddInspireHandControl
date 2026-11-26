@@ -1,0 +1,65 @@
+Scene 建模（experiment/sim-real-rl）
+
+网页入口
+  当前控制台 → Scene 建模 → 水壶尺寸参考模型 / RealSense 录像重建。
+  功能不打开机器人控制接口。选用水壶场景只切换身体控制页的场景配置。
+  python3 -m gear_sonic.scripts.run_console
+
+已有尺寸模型
+  桌面上表面 0.72 m（用户确认）。壶身高 0.21 m、直径 0.11 m。
+  把手上/下外伸 0.035/0.065 m，解释为壶壁到把手外侧的距离。
+  各弯折段分别构造碰撞网格，保留手指可穿过的空隙。
+  parameters.json 保存来源和待测参数；修改后在网页执行生成。
+  mass_kg=null：质量待测；0.35 kg 仅为仿真运行占位，不是实测。
+  盖子按固定闭合、空壶处理；没有水和活动铰链。
+  桌面其他尺寸/位置、屏风、相机外参仍继承照片估计。
+  当前构建器要求 table/screen/head_camera 与 grape_grasp 基线一致；
+  修改这些参数需要更新环境构建逻辑，不能仅改数字就视为已校准。
+  scene.xml：G1+Inspire+桌子+屏风+壶；empty_scene.xml：去掉壶；
+  cup_inspection.xml：仅壶的静置验证。模型外观是近似几何，不是摄影扫描纹理。
+
+RealSense 快速试扫
+  1. 用 RealSense Viewer 同步开启 RGB 和 Depth，录制 .bag。
+     先试 10–20 秒，物体/桌子保持静止，相机缓慢移动，多视角保持重叠。
+     固定在机器人上的相机仅看一个角度不能得到完整模型；本功能不会驱动机器人来扫描。
+     模型场景周围保留纹理背景，避免纯白背景、快速运动和运动中的人。
+     反光壶可能有缺失/错误深度；不要把非零深度比例当作几何精度。
+  2. 录像放到这台电脑；网页填写文件完整路径（不是浏览器上传）。
+     .bag 必须是 RealSense Viewer 录制格式，普通 ROS bag 不适用。
+     当前采集系统的 LeRobot RGB/深度数据目录不是此入口的输入格式。
+  3. 选择新的扫描名称，执行「安装 / 检查重建工具」。首次下载约数百 MB。
+     Open3D 与依赖在 .venv_reconstruction，官方示例放在 outputs/rigid_tabletop_modeling/tools。
+     固定 Open3D 0.19.0，示例 commit 1e7b17438687a0b0c1e5a7187321ac7044afe275。
+  4. 执行「导入录像并检查深度」，刷新预览，查看 RGB/深度是否同步、是否有大片空洞。
+     SDK 将深度对齐到 RGB；保存 uint16 深度、米制换算比例和相机内参。
+     默认只导入前 20 秒，每 3 帧取一帧。运动稍快时取 1，并优先放慢相机运动。
+     原文件不修改；输出按扫描名称独立保存，同名目录会拒绝覆盖。
+  5. 执行重建：相邻帧里程计检查 → Open3D 官方 fragments/register/refine/integrate。
+     相邻跟踪失败会中止。配置使用 3 mm TSDF 体素，不代表达到 3 mm 实测精度。
+     结束后刷新结果，可拖动旋转点云，滚轮缩放。
+     mesh.ply 和相机轨迹保存在 outputs/scene_modeling/<名称>/。
+     中断/失败的扫描使用新名称重试，保留旧日志便于排查。
+
+从扫描到可用仿真还需要
+  网格坐标原点是首帧相机，不是机器人世界坐标。需裁剪并对齐地面、桌面和机器人。
+  table=0.72 m 可用作校准验证，但不能单凭桌高唯一恢复完整 6DoF 外参。
+  单个凸包会堵住把手/桌下等空隙；需要人工审核的分块碰撞体。
+  质量、质心、惯量、接触摩擦需要测量/辨识；不可由照片或 RGB-D 自动准确得出。
+  因此网页目前只允许直接选用已建好的尺寸参考场景；扫描网格先预览、审核，
+  不会自动覆盖现有桌面碰撞或冒充已校准 digital twin。
+
+方法依据（官方来源）
+  RialTo 的扫描→物理数字孪生→RL 思路；其 GUI 并非本项目 RealSense/Open3D 实现：
+    https://real-to-sim-to-real.github.io/RialTo/
+    https://github.com/real-to-sim-to-real/RialToGUI
+  本项目实际复用 Open3D 官方 RGB-D 重建系统：
+    https://www.open3d.org/docs/release/tutorial/sensor/realsense.html
+    https://www.open3d.org/docs/release/tutorial/reconstruction_system/index.html
+    https://github.com/isl-org/Open3D/tree/v0.19.0/examples/python/reconstruction_system
+  反光/低纹理对 RealSense 的影响：
+    https://dev.realsenseai.com/docs/optical-filters-for-intel-realsense-depth-cameras-d400/
+
+验证边界
+  已用 MuJoCo 合成 RGB-D 跑通重建；synthetic_validation 为软件验证数据，不是真实扫描。
+  水壶模型编译、静置、把手空隙和原有机器人 actuator 顺序有自动检查。
+  还没有这只真实水壶的 RealSense .bag，因此真实扫描精度与可抓取性均未验证。

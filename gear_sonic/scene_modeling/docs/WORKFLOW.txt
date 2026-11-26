@@ -1,0 +1,5 @@
+当前 Scene 建模入口：gear_sonic/scene_modeling/README.md
+
+扫描与编辑遵循 RialTo；G1 使用 MuJoCo 后端适配。
+代码、页面、测试与历史资料均在 gear_sonic/scene_modeling/。
+项目和工具位于 outputs/scene_modeling/；完成的资产位于 scenes/inspire/。

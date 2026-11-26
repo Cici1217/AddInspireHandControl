@@ -1,0 +1,9 @@
+# CPU ONNX deployment, separate from the existing SONIC / hand environments.
+numpy==1.26.4
+scipy==1.15.3
+pin==2.7.0
+onnxruntime==1.23.2
+torch==2.5.1
+gymnasium>=1.0,<2
+PyYAML>=6,<7
+cyclonedds==0.10.2

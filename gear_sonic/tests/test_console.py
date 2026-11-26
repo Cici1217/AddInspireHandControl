@@ -174,6 +174,8 @@ def test_every_plan_uses_existing_cli_flags():
                     continue
                 module = argv[argv.index("-m") + 1]
                 path = ROOT / (module.replace(".", "/") + ".py")
+                if not path.is_file():
+                    path = ROOT / module.replace(".", "/") / "__main__.py"
                 tree = ast.parse(path.read_text())
                 options = {
                     arg.value
@@ -455,7 +457,7 @@ def test_migrated_plans_resolve_new_checkout_and_new_entrypoints():
 
 
 def test_removed_functions_and_legacy_configuration_cannot_execute():
-    assert [f['id'] for f in FEATURES if not f.get('hidden')] == ['body','hands','teleop','capture','replay','vla','setup']
+    assert [f['id'] for f in FEATURES if not f.get('hidden')] == ['body','decoupled','hands','teleop','capture','replay','vla','modeling','setup']
     legacy = defaults() | {'future.rgbd_input': '/old/data', 'future.train_steps': 10000}
     assert not any(k.startswith('future.') for k in validate(legacy))
     for feature in ("training", "reconstruction"):

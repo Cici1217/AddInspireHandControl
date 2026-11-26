@@ -1,0 +1,43 @@
+{
+  "scope": "Actual local SONIC low_latency encoder/decoder plus V2 planner; loopback DDS, headless MuJoCo, keyboard Enter then ], no real robot. Default scene_start, no initial-keyframe CLI override.",
+  "policy": "gear_sonic_deploy/policy/low_latency/model",
+  "planner": "gear_sonic_deploy/planner/target_vel/V2/planner_sonic.onnx",
+  "simulation_timestep_s": 0.005,
+  "interpretation": "Validates startup/standing/support release without hand-table contact. Does not establish fixed world position or successful grape grasp.",
+  "marks_s": {
+    "planner": 25.695526570001675,
+    "control": 27.200356993998867,
+    "release": 31.205317191001086
+  },
+  "stage": "release",
+  "initial_xyz": [
+    0.0,
+    0.0,
+    0.79707048
+  ],
+  "final_xyz": [
+    0.0458120324165236,
+    0.037963991075928495,
+    0.7909215417823189
+  ],
+  "hand_table_contacts": 0,
+  "first_contacts": [],
+  "contact_counts": {
+    "loading": 0,
+    "planner": 0,
+    "control": 0,
+    "release": 0
+  },
+  "min_height": 0.762198940291558,
+  "max_horizontal_displacement": 0.06467349889105874,
+  "min_sim_time_increment": 0.004999999999999005,
+  "warnings": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

@@ -4,6 +4,11 @@ import time
 from gear_sonic.utils.hand_control.interface import ActionReceipt, EffectorAction, EffectorError, EffectorState, EndEffector
 from .simulation.viewer import _MuJoCoViewer
 
+# Less than 0.6 degrees; MuJoCo's compliant stops were measured at 0.0034
+# rad under table contact. This is a physical simulation margin, not a change
+# to real encoder validation or permitted commands. Larger excursions fail.
+SIM_SOFT_LIMIT_MARGIN_RAD = .01
+
 class InspireAdapter(EndEffector):
     """Preserve the native gateway/session and MuJoCo controller unchanged.
 
@@ -31,7 +36,11 @@ class InspireAdapter(EndEffector):
             if len(joints) != self.description.action_dim or self.description.state_dim != len(joints):
                 raise EffectorError("configuration", "registration dimensions differ from native mapping", device=self.description.device_id)
         self.description = replace(self.description, stale_after_s=self.settings["state_timeout_s"])
-        if deployment.registration.backends[deployment.backend]['mode'] == 'sim':
+        self._simulation = deployment.registration.backends[deployment.backend]['mode'] == 'sim'
+        self.sim_feedback_projection_count = 0
+        self.sim_feedback_max_projection_rad = 0.0
+        self.raw_feedback_values = None
+        if self._simulation:
             # Full-body motion produces small soft-limit residuals in MuJoCo
             # (measured -1.08e-5 rad during preparation). Allow 0.0001 rad only
             # in simulated feedback; raw readings and command limits stay intact.
@@ -65,6 +74,30 @@ class InspireAdapter(EndEffector):
             raise EffectorError("connection", "not connected", device=self.description.device_id)
         native = self._backend.read_state()
         values = {"left": native.left_position, "right": native.right_position}
+        self.raw_feedback_values = values
+        if self._simulation:
+            # MuJoCo joint limits are soft constraints, not encoder stops. Keep
+            # the physics and raw gateway readings intact; project only small
+            # residuals for the bounded policy state. Larger/nonfinite errors
+            # remain unchanged and fail the normal validation. Never used on HW.
+            import math
+            projected = {}
+            for side, measured in values.items():
+                if measured is None:
+                    projected[side] = None
+                    continue
+                row = []
+                for channel, q in zip(self.description.state_channels, measured):
+                    bounded = min(channel.upper, max(channel.lower, q))
+                    residual = abs(q-bounded)
+                    if math.isfinite(q) and 0 < residual <= SIM_SOFT_LIMIT_MARGIN_RAD:
+                        self.sim_feedback_projection_count += 1
+                        self.sim_feedback_max_projection_rad = max(self.sim_feedback_max_projection_rad, residual)
+                        q = bounded
+                    row.append(q)
+                # Preserve malformed dimensions for the existing validator.
+                projected[side] = row if len(row) == len(measured) else measured
+            values = projected
         return EffectorState(values, native.received_monotonic_ns or 0,
                              {k: v is not None and not native.error for k, v in values.items()},
                              native.error)

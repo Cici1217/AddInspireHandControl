@@ -1,0 +1,30 @@
+{
+  "table": {
+    "center_xy_m": [0.52, 0.0],
+    "top_height_m": 0.72,
+    "width_m": 0.80,
+    "depth_m": 0.50,
+    "thickness_m": 0.018,
+    "front_cutout_m": 0.055,
+    "corner_radius_m": 0.055
+  },
+  "grapes": {
+    "center_xy_m": [0.41, -0.08],
+    "yaw_deg": 15.0,
+    "mass_kg": 0.12,
+    "sliding_friction": 0.9,
+    "spawn_clearance_m": 0.002
+  },
+  "screen": {
+    "height_m": 1.80,
+    "bottom_gap_m": 0.025,
+    "thickness_m": 0.018,
+    "hinges_xy_m": [[0.64, 0.88], [0.90, 0.45], [0.98, 0.0], [0.91, -0.45], [0.65, -0.86]]
+  },
+  "head_camera": {
+    "torso_position_m": [0.10, 0.0, 0.45],
+    "euler_rad": [0.0, -0.70, -1.57],
+    "fovy_deg": 50.0
+  },
+  "note": "Table top height 0.72 m was confirmed by the user on 2026-11-17. Other metric dimensions and camera parameters remain estimates from ego videos, robot FK and the side photograph, not surveyed measurements or camera calibration. Coordinates: robot root at x=y=0, +x forward, +y robot left, +z up."
+}

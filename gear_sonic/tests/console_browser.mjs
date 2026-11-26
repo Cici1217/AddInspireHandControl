@@ -186,7 +186,7 @@ try {
   assert.equal(await page.locator('#terminal-content').isVisible(),true);
   await page.locator('#terminal-toggle').click();
   await page.screenshot({path:artifacts+'/initialization.png',fullPage:true});
-  assert.equal(await page.locator('#navigation button').count(),7);
+  assert.equal(await page.locator('#navigation button').count(),9);
   assert.equal(await page.getByRole('button',{name:'训练与评估',exact:true}).count(),0);
   assert.equal(await page.getByRole('button',{name:'真实场景重建',exact:true}).count(),0);
   assert.equal(await page.locator('#sequence').count(),0);

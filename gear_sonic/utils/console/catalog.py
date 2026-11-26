@@ -21,6 +21,13 @@ FEATURES = [
         "modes": ["sim", "real"],
     },
     {
+        "id": "decoupled",
+        "title": "解耦控制",
+        "number": "1.5",
+        "description": "原版 Balance / Walk：行走、身高、躯干姿态与双臂独立控制",
+        "modes": ["sim", "real"],
+    },
+    {
         "id": "hands",
         "title": "手指控制",
         "icon": "01",
@@ -64,6 +71,13 @@ FEATURES = [
         "modes": ["sim", "real"],
     },
     {
+        "id": "modeling",
+        "title": "Scene 建模",
+        "icon": "07",
+        "description": "RialTo 扫描与编辑，导出到 G1 MuJoCo 场景库",
+        "modes": ["local"],
+    },
+    {
         "id": "setup",
         "title": "新电脑初始化",
         "icon": "07",
@@ -97,7 +111,7 @@ class Builder:
     def __init__(self, config, feature, mode):
         self.c = validate(config)
         self.feature, self.mode = feature, mode
-        self.device = selected_effector(self.c, mode) if mode in ('sim', 'real') and feature in ('body','hands','scene','teleop','capture','replay','vla') else None
+        self.device = selected_effector(self.c, mode) if mode in ('sim', 'real') and feature in ('body','decoupled','hands','scene','teleop','capture','replay','vla') else None
         self.integration = self.device.registration.integration if self.device else {}
         self.hand_type = self.device.registration.description.device_id if self.device else None
         hand_config = self.device.options.get('hand_config') if self.device else None
@@ -321,6 +335,28 @@ class Builder:
             resources=[f"local:port:{c['ports.' + p]}" for p in ports],
             note="ssh -N 只建立转发，不启动远端命令。-L 将 G1 的手部、身体反馈或相机端口映射到电脑；遥操使用 -R 将电脑的身体目标端口映射到 G1。",
         )
+
+    def decoupled(self):
+        c = self.c
+        controls = dict(service=True, ready='DECOUPLED_READY', stop_order=80,
+                        inputs=list(']owsadqez12345678nmlrb0hO`'))
+        if self.mode == 'real':
+            script = str(Path(c['g1.body_root']) / 'run_decoupled_body.sh')
+            self.add('decoupled', '启动 G1 解耦身体与双臂控制',
+                     ['bash', script, '--hand', self.hand_type],
+                     machine='g1', cwd=c['g1.body_root'], resources=['g1:body'], **controls,
+                     note='先等待状态；按 ] 释放原运动服务并用 3 秒接管。按 Z 停步保持 Balance，按大写 O 退出并发送阻尼。手指沿用独立控制。')
+            return
+        args = ['--hand', self.hand_type, '--device-registry', c['local.effector_registry'],
+                *(['--effector-deployment', c['local.effector_deployment']] if c['local.effector_deployment'] else []),
+                *(['--hand-config', self.hand_config] if self.integration.get('hand_config') else [])]
+        self.py('decoupled_check', '检查解耦控制模型与依赖', 'run_decoupled_wbc',
+                args + ['--check'], deps=[],
+                note='加载原版 Balance / Walk ONNX 与当前机器人模型；本步不连接仿真。')
+        self.scene()
+        self.py('decoupled', '启动解耦身体与双臂控制', 'run_decoupled_wbc', args,
+                **controls, resources=['local:body'],
+                note='原版身体按键全部接入：速度每次累加 0.2，Z 停步；支持身高、躯干姿态与策略开关。N/M 保留原版步频参数，但当前 ONNX 不使用该参数。手指仍独立控制。')
 
     def body(self, keyboard=False):
         c = self.c
@@ -689,16 +725,24 @@ class Builder:
             note="再次运行 bootstrap check，检查安装后的路径与依赖是否可用，只报告结果。",
         )
 
+    def modeling(self):
+        from gear_sonic.scene_modeling.plans import build_steps
+        return build_steps(self)
+
     def build(self):
         info = next((f for f in FEATURES if f["id"] == self.feature), None)
         if info is None or self.mode not in info["modes"]:
             raise ValueError("功能或模式无效")
         c = self.c
-        required = {'hands':'control', 'body':'body', 'scene':'scene', 'teleop':'teleop', 'capture':'capture', 'replay':'dataset_replay', 'vla':'inference'}.get(self.feature)
+        required = {'hands':'control', 'body':'body', 'decoupled':'body', 'scene':'scene', 'teleop':'teleop', 'capture':'capture', 'replay':'dataset_replay', 'vla':'inference'}.get(self.feature)
         if required and required not in self.capabilities:
             raise ValueError(f'{self.device.registration.description.label} 不支持当前模式的 {info["title"]}')
-        if self.feature == "setup":
+        if self.feature == "modeling":
+            self.modeling()
+        elif self.feature == "setup":
             self.setup()
+        elif self.feature == 'decoupled':
+            self.decoupled()
         elif self.feature == 'vla':
             self.policy_server(check=True)
             self.policy_server()

@@ -1,0 +1,62 @@
+{
+  "name": "polycam_office_20261118",
+  "mesh": "outputs/scene_reconstruction/polycam_20261118_2043/mesh/mesh.obj",
+  "dataparser_transforms": "outputs/scene_reconstruction/polycam_20261118_2043/training/polycam_20261118_2043/depth-nerfacto/rgbd_run/dataparser_transforms.json",
+  "dataset_to_mujoco": [
+    [
+      -1,
+      0,
+      0,
+      1.4
+    ],
+    [
+      0,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0.93443
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "floor_z": 0,
+  "robot_translation": [
+    0,
+    0,
+    0
+  ],
+  "probe_start": [
+    1.85,
+    -0.35,
+    1.0
+  ],
+  "probe_surface_z": 0.69004,
+  "collision_input_faces": 60000,
+  "coacd": {
+    "threshold": 0.01,
+    "real_metric": true,
+    "max_convex_hull": -1,
+    "merge": false
+  },
+  "calibration": {
+    "scale_source": "Polycam sensor depth millimeters and AR camera poses",
+    "floor_source": "high confidence TSDF floor plane d=0.93443m in original Y-up frame",
+    "desk_height_source": "scan planar surface estimate 0.69004m, not the previous 0.72m table",
+    "robot_placement": "startup on extended floor facing +X toward scanned desk/chair",
+    "independent_measurements": false
+  },
+  "sources": [
+    "https://docs.nerf.studio/quickstart/export_geometry.html",
+    "https://github.com/SarahWeiii/CoACD"
+  ],
+  "collision_mesh": "outputs/scene_reconstruction/polycam_20261118_2043/mesh/poisson_mesh.ply"
+}

@@ -7,6 +7,7 @@ so the WBC policy sees the sim as a real robot.
 
 import sys
 import threading
+from collections import deque
 from typing import Dict, Tuple
 
 import numpy as np
@@ -376,20 +377,59 @@ class UnitreeSdk2Bridge:
 
 
 class ElasticBand:
-    """
-    ref: https://github.com/unitreerobotics/unitree_mujoco
+    """Scene-relative startup support with a gradual handover to the feet.
+
+    Based on the virtual spring in unitreerobotics/unitree_mujoco. Keyboard
+    callbacks enqueue requests; only the physics thread changes support state.
     """
 
-    def __init__(self):
+    def __init__(self, point, quaternion, release_duration=2.0):
         self.kp_pos = 10000
         self.kd_pos = 1000
         self.kp_ang = 1000
         self.kd_ang = 10
-        self.point = np.array([0, 0, 1])
+        self.initial_point = np.asarray(point, dtype=float).copy()
+        self.initial_quaternion = np.asarray(quaternion, dtype=float).copy()
+        self.release_duration = float(release_duration)
+        if self.release_duration <= 0:
+            raise ValueError('support release duration must be positive')
+        self._keys = deque()
+        self.reset()
+
+    def reset(self):
+        self.point = self.initial_point.copy()
+        self.quaternion = self.initial_quaternion.copy()
         self.length = 0
         self.enable = True
+        self.releasing = False
+        self.release_elapsed = 0.0
+        self._keys.clear()
 
-    def Advance(self, pose):
+    def Advance(self, pose, dt, can_release=False):
+        while self._keys:
+            key = self._keys.popleft()
+            if key == '7':
+                self.length -= 0.1
+            elif key == '8':
+                self.length += 0.1
+            elif key == '9':
+                if not self.enable or self.releasing:
+                    # Re-engage where the robot is now, without dragging it
+                    # back across the scene. A reset restores the initial anchor.
+                    self.point = np.asarray(pose[:3]).copy()
+                    self.quaternion = np.asarray(pose[3:7]).copy()
+                    self.length = 0
+                    self.enable, self.releasing = True, False
+                    self.release_elapsed = 0.0
+                    print('仿真支撑已恢复到当前位置。', flush=True)
+                elif not can_release:
+                    print('尚未收到身体位置/力矩控制指令，保留仿真支撑；先启动身体控制，再按 9。', flush=True)
+                else:
+                    self.releasing = True
+                    self.release_elapsed = 0.0
+                    print('正在逐步释放仿真支撑：先让双脚承重，再解除位置和姿态支撑。', flush=True)
+        if not self.enable:
+            return np.zeros(6)
         pos = pose[0:3]
         quat = pose[3:7]
         lin_vel = pose[7:10]
@@ -401,22 +441,33 @@ class ElasticBand:
         # Convert quaternion from MuJoCo [w,x,y,z] to scipy [x,y,z,w]
         quat = np.array([quat[1], quat[2], quat[3], quat[0]])
         rot = scipy.spatial.transform.Rotation.from_quat(quat)
-        rotvec = rot.as_rotvec()
+        target = scipy.spatial.transform.Rotation.from_quat(self.quaternion[[1, 2, 3, 0]])
+        rotvec = (rot * target.inv()).as_rotvec()
         torque = -self.kp_ang * rotvec - self.kd_ang * ang_vel
 
-        return np.concatenate([f, torque])
+        wrench = np.concatenate([f, torque])
+        if self.releasing:
+            self.release_elapsed += dt
+            phase = self.release_elapsed / self.release_duration
+            # Smoothstep has zero slope at either end. Retain horizontal and
+            # attitude support while vertical support transfers to the feet.
+            def remaining(value):
+                t = np.clip(value, 0.0, 1.0)
+                return 1.0 - t*t*(3.0 - 2.0*t)
+            wrench[2] *= remaining(2*phase)
+            wrench[[0, 1, 3, 4, 5]] *= remaining(2*phase-1)
+            if phase >= 1:
+                self.enable, self.releasing = False, False
+                print('仿真支撑已完全释放，机器人由身体控制器自由站立。', flush=True)
+        return wrench
 
     def MujuocoKeyCallback(self, key):
         import glfw
 
-        if key == glfw.KEY_7:
-            self.length -= 0.1
-        if key == glfw.KEY_8:
-            self.length += 0.1
-        if key == glfw.KEY_9:
-            self.enable = not self.enable
+        keys = {glfw.KEY_7: '7', glfw.KEY_8: '8', glfw.KEY_9: '9'}
+        if key in keys:
+            self.handle_keyboard_button(keys[key])
 
     def handle_keyboard_button(self, key):
-        if key == "9":
-            self.enable = not self.enable
-            print(f"ElasticBand enable: {self.enable}")
+        if key in ('7', '8', '9'):
+            self._keys.append(key)

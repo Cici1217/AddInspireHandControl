@@ -1,0 +1,632 @@
+{
+  "dataset": "/home/cici/projects/GrootReproucing/GR00T-WholeBodyControl/outputs/pico_grape_grasp_train_050",
+  "episodes": 50,
+  "frames": 73184,
+  "fps": 50,
+  "video_shape": [
+    480,
+    640
+  ],
+  "side_photo": "a76ab45ce5ca6e821f80a96c72dcc36a.jpg",
+  "representative_video_episodes": [
+    0,
+    7,
+    8,
+    11,
+    13,
+    23,
+    30,
+    35,
+    43
+  ],
+  "method": "First mean right index/middle angle > 0.45 rad after frame 150; FK with recorded 41 joints, finger couplings, identity root attitude/yaw, root z=0.793 m corrected to the lowest foot box. Grip proxy = midpoint of index intermediate and thumb distal first geom origins. Approximate reach envelope, not calibrated object pose.",
+  "grip_proxy_quantiles_m": {
+    "p10": [
+      0.3460709211537534,
+      -0.17915801468977302,
+      0.7326065203904294
+    ],
+    "p50": [
+      0.4066794393986828,
+      -0.07683306196109835,
+      0.7589782928814057
+    ],
+    "p90": [
+      0.44814656809388725,
+      -0.0237351563773799,
+      0.7883679905239146
+    ]
+  },
+  "grasp_onsets": [
+    {
+      "episode": 0,
+      "frame": 469,
+      "ground_z_correction_m": -0.0015625047982895622,
+      "grip_proxy_xyz_m": [
+        0.33097296942576926,
+        -0.03732996536034825,
+        0.7503033702026384
+      ]
+    },
+    {
+      "episode": 1,
+      "frame": 467,
+      "ground_z_correction_m": -0.0003984601868029375,
+      "grip_proxy_xyz_m": [
+        0.34045628499896474,
+        -0.09415214722573431,
+        0.7530708566802952
+      ]
+    },
+    {
+      "episode": 2,
+      "frame": 545,
+      "ground_z_correction_m": 0.0013625248775352705,
+      "grip_proxy_xyz_m": [
+        0.3657484295831762,
+        -0.0022598745237510758,
+        0.7323971429362581
+      ]
+    },
+    {
+      "episode": 3,
+      "frame": 569,
+      "ground_z_correction_m": -0.00018602258423966976,
+      "grip_proxy_xyz_m": [
+        0.33405452554490633,
+        -0.04481146883314003,
+        0.7483714824905694
+      ]
+    },
+    {
+      "episode": 4,
+      "frame": 518,
+      "ground_z_correction_m": 2.2225906994580852e-05,
+      "grip_proxy_xyz_m": [
+        0.4032204699154708,
+        -0.1790537337084237,
+        0.7894522534644312
+      ]
+    },
+    {
+      "episode": 5,
+      "frame": 647,
+      "ground_z_correction_m": 0.0013060850802170641,
+      "grip_proxy_xyz_m": [
+        0.41237120166400537,
+        -0.08230315280637109,
+        0.8001335938630042
+      ]
+    },
+    {
+      "episode": 6,
+      "frame": 610,
+      "ground_z_correction_m": -0.0018223007116909048,
+      "grip_proxy_xyz_m": [
+        0.32169466809849123,
+        -0.0716906450249041,
+        0.7495256662422014
+      ]
+    },
+    {
+      "episode": 7,
+      "frame": 382,
+      "ground_z_correction_m": -0.0010006056784302927,
+      "grip_proxy_xyz_m": [
+        0.3085400347372719,
+        -0.02094337248043394,
+        0.7498460627749092
+      ]
+    },
+    {
+      "episode": 8,
+      "frame": 568,
+      "ground_z_correction_m": 0.007507720001958502,
+      "grip_proxy_xyz_m": [
+        0.4150250997716829,
+        -0.09834713437249983,
+        0.732629784552004
+      ]
+    },
+    {
+      "episode": 9,
+      "frame": 406,
+      "ground_z_correction_m": -0.0007919516839775213,
+      "grip_proxy_xyz_m": [
+        0.47574340936384235,
+        -0.1156444993090932,
+        0.7993503161513017
+      ]
+    },
+    {
+      "episode": 10,
+      "frame": 628,
+      "ground_z_correction_m": 0.0029552686652220186,
+      "grip_proxy_xyz_m": [
+        0.41564135950865994,
+        -0.1800965435219169,
+        0.7598468134225015
+      ]
+    },
+    {
+      "episode": 11,
+      "frame": 322,
+      "ground_z_correction_m": 0.004612520820617054,
+      "grip_proxy_xyz_m": [
+        0.3734506809091015,
+        -0.04789132329808482,
+        0.7658559221750885
+      ]
+    },
+    {
+      "episode": 12,
+      "frame": 329,
+      "ground_z_correction_m": 0.0016454618910607104,
+      "grip_proxy_xyz_m": [
+        0.3525711709595222,
+        -0.060326967298333534,
+        0.7531606314905106
+      ]
+    },
+    {
+      "episode": 13,
+      "frame": 291,
+      "ground_z_correction_m": 0.0023547116358388284,
+      "grip_proxy_xyz_m": [
+        0.4043487373557464,
+        -0.01600752085887954,
+        0.7572841859862384
+      ]
+    },
+    {
+      "episode": 14,
+      "frame": 393,
+      "ground_z_correction_m": 0.006337883640254676,
+      "grip_proxy_xyz_m": [
+        0.375897681513077,
+        -0.019845303806529144,
+        0.7377549377260393
+      ]
+    },
+    {
+      "episode": 15,
+      "frame": 482,
+      "ground_z_correction_m": 0.002814553389828032,
+      "grip_proxy_xyz_m": [
+        0.42536873034872363,
+        -0.05352139891142479,
+        0.7590284041965363
+      ]
+    },
+    {
+      "episode": 16,
+      "frame": 379,
+      "ground_z_correction_m": 0.004658619964264055,
+      "grip_proxy_xyz_m": [
+        0.41057379552594564,
+        -0.04441096521316959,
+        0.7632414127755652
+      ]
+    },
+    {
+      "episode": 17,
+      "frame": 323,
+      "ground_z_correction_m": 0.006774884266916494,
+      "grip_proxy_xyz_m": [
+        0.3727952245376094,
+        -0.048543587410524135,
+        0.7357592300326569
+      ]
+    },
+    {
+      "episode": 18,
+      "frame": 318,
+      "ground_z_correction_m": 0.003981603286053089,
+      "grip_proxy_xyz_m": [
+        0.3731787187532474,
+        4.869386813811591e-05,
+        0.7400876220083071
+      ]
+    },
+    {
+      "episode": 19,
+      "frame": 465,
+      "ground_z_correction_m": 0.000598912525870212,
+      "grip_proxy_xyz_m": [
+        0.3466947696153966,
+        -0.04625247393484579,
+        0.7504639131690859
+      ]
+    },
+    {
+      "episode": 20,
+      "frame": 531,
+      "ground_z_correction_m": 0.0017837928021267706,
+      "grip_proxy_xyz_m": [
+        0.42515090722331633,
+        -0.2146324928664089,
+        0.7543397812443345
+      ]
+    },
+    {
+      "episode": 21,
+      "frame": 507,
+      "ground_z_correction_m": 0.003941770455449771,
+      "grip_proxy_xyz_m": [
+        0.4148739174718532,
+        -0.11915713539901371,
+        0.7783863181829745
+      ]
+    },
+    {
+      "episode": 22,
+      "frame": 614,
+      "ground_z_correction_m": 0.001300117294552778,
+      "grip_proxy_xyz_m": [
+        0.44127516109412923,
+        -0.1003351110823097,
+        0.7834471297197999
+      ]
+    },
+    {
+      "episode": 23,
+      "frame": 375,
+      "ground_z_correction_m": -1.890705398845463e-05,
+      "grip_proxy_xyz_m": [
+        0.43562454067652584,
+        -0.08079951144391215,
+        0.7887645060395636
+      ]
+    },
+    {
+      "episode": 24,
+      "frame": 311,
+      "ground_z_correction_m": 0.002864454481938252,
+      "grip_proxy_xyz_m": [
+        0.4192750145518531,
+        -0.036413010068429785,
+        0.7858501024868574
+      ]
+    },
+    {
+      "episode": 25,
+      "frame": 302,
+      "ground_z_correction_m": 0.003416160924831114,
+      "grip_proxy_xyz_m": [
+        0.40663407507381816,
+        -0.024045354588151675,
+        0.766586271442182
+      ]
+    },
+    {
+      "episode": 26,
+      "frame": 292,
+      "ground_z_correction_m": 0.004860828566076456,
+      "grip_proxy_xyz_m": [
+        0.3823240010400194,
+        -0.044504695882489204,
+        0.7418740465291788
+      ]
+    },
+    {
+      "episode": 27,
+      "frame": 322,
+      "ground_z_correction_m": 0.003747484898708773,
+      "grip_proxy_xyz_m": [
+        0.3995817324850819,
+        -0.030915782626773983,
+        0.7618885081802227
+      ]
+    },
+    {
+      "episode": 28,
+      "frame": 293,
+      "ground_z_correction_m": 0.006560052500123627,
+      "grip_proxy_xyz_m": [
+        0.40672480372354747,
+        -0.06696183788127433,
+        0.7551612848416184
+      ]
+    },
+    {
+      "episode": 29,
+      "frame": 302,
+      "ground_z_correction_m": 0.0031048320737994684,
+      "grip_proxy_xyz_m": [
+        0.4545652730332002,
+        -0.11930994738011362,
+        0.7642888042685292
+      ]
+    },
+    {
+      "episode": 30,
+      "frame": 377,
+      "ground_z_correction_m": 0.000907210979389764,
+      "grip_proxy_xyz_m": [
+        0.3725672512674613,
+        -0.03766168274580687,
+        0.754464944190539
+      ]
+    },
+    {
+      "episode": 31,
+      "frame": 267,
+      "ground_z_correction_m": 0.002444229182446321,
+      "grip_proxy_xyz_m": [
+        0.3673446325807641,
+        -0.0774469650316559,
+        0.7263444869721288
+      ]
+    },
+    {
+      "episode": 32,
+      "frame": 320,
+      "ground_z_correction_m": 0.003478758004481733,
+      "grip_proxy_xyz_m": [
+        0.3856264504434512,
+        -0.07621915889054079,
+        0.7476433597049118
+      ]
+    },
+    {
+      "episode": 33,
+      "frame": 286,
+      "ground_z_correction_m": 0.0053037413431172385,
+      "grip_proxy_xyz_m": [
+        0.37873522669151594,
+        -0.12649054890023048,
+        0.7142569359929171
+      ]
+    },
+    {
+      "episode": 34,
+      "frame": 360,
+      "ground_z_correction_m": 0.002637523843169308,
+      "grip_proxy_xyz_m": [
+        0.4199701539444054,
+        -0.10184020607514788,
+        0.7751714288560714
+      ]
+    },
+    {
+      "episode": 35,
+      "frame": 403,
+      "ground_z_correction_m": -0.0005738468929483813,
+      "grip_proxy_xyz_m": [
+        0.4596734517444593,
+        -0.1626292539657087,
+        0.7883239332443981
+      ]
+    },
+    {
+      "episode": 36,
+      "frame": 639,
+      "ground_z_correction_m": -0.001943815065306366,
+      "grip_proxy_xyz_m": [
+        0.3897271390424186,
+        -0.025430508822203626,
+        0.7478218652899655
+      ]
+    },
+    {
+      "episode": 37,
+      "frame": 313,
+      "ground_z_correction_m": -0.001117130214274906,
+      "grip_proxy_xyz_m": [
+        0.4359634926982605,
+        -0.10307546118121415,
+        0.7766693472450263
+      ]
+    },
+    {
+      "episode": 38,
+      "frame": 282,
+      "ground_z_correction_m": 9.746315547667743e-05,
+      "grip_proxy_xyz_m": [
+        0.40520624870594457,
+        -0.09796855974523258,
+        0.7591466620994367
+      ]
+    },
+    {
+      "episode": 39,
+      "frame": 399,
+      "ground_z_correction_m": -0.0007548629681292576,
+      "grip_proxy_xyz_m": [
+        0.4474333786561858,
+        -0.039039944739084106,
+        0.7783908494968667
+      ]
+    },
+    {
+      "episode": 40,
+      "frame": 306,
+      "ground_z_correction_m": 0.0010548253822767525,
+      "grip_proxy_xyz_m": [
+        0.4153937660740058,
+        -0.0865824562618552,
+        0.7589281815662751
+      ]
+    },
+    {
+      "episode": 41,
+      "frame": 321,
+      "ground_z_correction_m": 0.0006756205020165759,
+      "grip_proxy_xyz_m": [
+        0.4250125005637715,
+        -0.11654404993344758,
+        0.7618061940529836
+      ]
+    },
+    {
+      "episode": 42,
+      "frame": 656,
+      "ground_z_correction_m": -0.0012174442620231088,
+      "grip_proxy_xyz_m": [
+        0.4593388628607439,
+        -0.1572454027335583,
+        0.7787564983290431
+      ]
+    },
+    {
+      "episode": 43,
+      "frame": 301,
+      "ground_z_correction_m": -0.002186367344227464,
+      "grip_proxy_xyz_m": [
+        0.37744410556330177,
+        -0.18120970691158686,
+        0.7273489942381028
+      ]
+    },
+    {
+      "episode": 44,
+      "frame": 235,
+      "ground_z_correction_m": 0.0002463502660428711,
+      "grip_proxy_xyz_m": [
+        0.4749167573759765,
+        -0.20828989156169614,
+        0.7972701359860869
+      ]
+    },
+    {
+      "episode": 45,
+      "frame": 304,
+      "ground_z_correction_m": -0.0009162677653795463,
+      "grip_proxy_xyz_m": [
+        0.4142319118206129,
+        -0.1950008029551624,
+        0.76435093687818
+      ]
+    },
+    {
+      "episode": 46,
+      "frame": 321,
+      "ground_z_correction_m": 0.003792916022639488,
+      "grip_proxy_xyz_m": [
+        0.37854444376152674,
+        -0.0753619492996975,
+        0.715136476351854
+      ]
+    },
+    {
+      "episode": 47,
+      "frame": 283,
+      "ground_z_correction_m": 0.0017342992936217518,
+      "grip_proxy_xyz_m": [
+        0.4081420415089554,
+        -0.08743793206775473,
+        0.7426980267314742
+      ]
+    },
+    {
+      "episode": 48,
+      "frame": 301,
+      "ground_z_correction_m": -0.0015546141823541849,
+      "grip_proxy_xyz_m": [
+        0.4219556217710531,
+        -0.0421753425187215,
+        0.7619971154169167
+      ]
+    },
+    {
+      "episode": 49,
+      "frame": 533,
+      "ground_z_correction_m": -0.0010831962912949758,
+      "grip_proxy_xyz_m": [
+        0.4309325006112995,
+        -0.1504009861846405,
+        0.7825939469385483
+      ]
+    }
+  ],
+  "ready_pose": {
+    "episode": 11,
+    "frame": 0,
+    "joint_names": [
+      "left_hip_pitch_joint",
+      "left_hip_roll_joint",
+      "left_hip_yaw_joint",
+      "left_knee_joint",
+      "left_ankle_pitch_joint",
+      "left_ankle_roll_joint",
+      "right_hip_pitch_joint",
+      "right_hip_roll_joint",
+      "right_hip_yaw_joint",
+      "right_knee_joint",
+      "right_ankle_pitch_joint",
+      "right_ankle_roll_joint",
+      "waist_yaw_joint",
+      "waist_roll_joint",
+      "waist_pitch_joint",
+      "left_shoulder_pitch_joint",
+      "left_shoulder_roll_joint",
+      "left_shoulder_yaw_joint",
+      "left_elbow_joint",
+      "left_wrist_roll_joint",
+      "left_wrist_pitch_joint",
+      "left_wrist_yaw_joint",
+      "left_inspire_index_joint",
+      "left_inspire_middle_joint",
+      "left_inspire_pinky_joint",
+      "left_inspire_ring_joint",
+      "left_inspire_thumb_rotation_joint",
+      "left_inspire_thumb_bend_joint",
+      "right_shoulder_pitch_joint",
+      "right_shoulder_roll_joint",
+      "right_shoulder_yaw_joint",
+      "right_elbow_joint",
+      "right_wrist_roll_joint",
+      "right_wrist_pitch_joint",
+      "right_wrist_yaw_joint",
+      "right_inspire_index_joint",
+      "right_inspire_middle_joint",
+      "right_inspire_pinky_joint",
+      "right_inspire_ring_joint",
+      "right_inspire_thumb_rotation_joint",
+      "right_inspire_thumb_bend_joint"
+    ],
+    "joint_positions": [
+      -0.03358054533600807,
+      0.03850291669368744,
+      0.17043866217136383,
+      0.20399387180805206,
+      -0.16644446551799774,
+      -0.037907496094703674,
+      -0.035216789692640305,
+      -0.05095372721552849,
+      -0.08912306278944016,
+      0.1847594678401947,
+      -0.07758571207523346,
+      0.0605224184691906,
+      0.023757223039865494,
+      -0.014414636418223381,
+      0.03580625727772713,
+      0.07663912326097488,
+      0.2289346605539322,
+      -0.2308281660079956,
+      0.9829581379890442,
+      0.6358709931373596,
+      0.08645419776439667,
+      -0.1194467693567276,
+      0.2023000419139862,
+      0.24310001730918884,
+      0.0051000360399484634,
+      0.07309997081756592,
+      0.4510999917984009,
+      0.13260000944137573,
+      0.15802399814128876,
+      -0.24432240426540375,
+      0.32732513546943665,
+      0.812242865562439,
+      -0.1896144151687622,
+      -0.07594403624534607,
+      -0.1315268725156784,
+      0.06800004094839096,
+      0.1088000237941742,
+      0.008499992080032825,
+      0.030600011348724365,
+      0.0273000355809927,
+      0.014399994164705276
+    ]
+  }
+}

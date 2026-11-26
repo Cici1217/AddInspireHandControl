@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import signal
+import time
 
 import pytest
 
@@ -139,3 +141,36 @@ printf '%s\\n' "$@" > launched-args
     if not check:
         argv = (root / 'launched-args').read_text().splitlines()
         assert argv[argv.index('--ready-pose') + 1] == values
+
+
+@pytest.mark.parametrize('first', ['run_body.sh','run_decoupled_body.sh'])
+def test_body_and_decoupled_launchers_exclude_each_other(launch, first):
+    _, root, ip = launch
+    source = Path(__file__).resolve().parents[2] / 'gear_sonic_deploy/run_decoupled_body.sh'
+    shutil.copy2(source, root/'run_decoupled_body.sh')
+    fake_python = root/'decoupled/.venv/bin/python'
+    fake_python.parent.mkdir(parents=True)
+    marker = root/'entered'
+    stub = '#!/bin/sh\ntouch "'+str(marker)+'"\nsleep 30\n'
+    for path in (fake_python,root/'target/release/g1_deploy_onnx_ref'):
+        path.write_text(stub);path.chmod(0o755)
+    # Isolate the OS lock test from unrelated local processes.
+    pgrep = ip.parent/'pgrep';pgrep.write_text('#!/bin/sh\nexit 1\n');pgrep.chmod(0o755)
+    env = {**os.environ,'PATH':str(ip.parent)+os.pathsep+os.environ['PATH']}
+    process = subprocess.Popen(['bash',str(root/first)],env=env,start_new_session=True,
+                               stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+    try:
+        deadline = time.monotonic()+3
+        while not marker.exists() and time.monotonic()<deadline:
+            assert process.poll() is None
+            time.sleep(.01)
+        assert marker.exists()
+        second = 'run_decoupled_body.sh' if first=='run_body.sh' else 'run_body.sh'
+        result = subprocess.run(['bash',str(root/second)],env=env,capture_output=True,text=True,timeout=3)
+        assert result.returncode != 0
+        assert 'Another body controller (01 or 1.5)' in result.stderr
+        check = subprocess.run(['bash',str(root/'run_body.sh'),'--check'],env=env,capture_output=True,text=True,timeout=3)
+        assert check.returncode == 0  # Read-only checks do not own the body.
+    finally:
+        os.killpg(process.pid,signal.SIGTERM)
+        process.communicate(timeout=3)

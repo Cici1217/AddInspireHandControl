@@ -48,6 +48,7 @@ class Job:
     vla: dict = field(default_factory=lambda: dict(stage='waiting', frames=0, seconds=0.))
     capture: dict = field(default_factory=lambda: dict(stage='waiting', episode=0))
     preparation: str = 'inactive'
+    decoupled: dict = field(default_factory=dict)
 
     sonic: dict = field(
         default_factory=lambda: dict(
@@ -62,6 +63,17 @@ class Job:
 
     def read_sonic(self, value):
         """Keep native state across PTY chunks and display-log truncation."""
+        if self.step['id'] == 'decoupled':
+            lines = (self.pending_line + value).split('\n')
+            self.pending_line = lines.pop()[-8192:]
+            for line in lines:
+                if line.startswith('DECOUPLED_STATE '):
+                    try:
+                        state = json.loads(line[len('DECOUPLED_STATE '):])
+                        if isinstance(state, dict): self.decoupled = state
+                    except (ValueError, TypeError):
+                        pass
+            return
         if self.step['id'] == 'teleop':
             lines = (self.pending_line + value).split('\n')
             self.pending_line = lines.pop()[-8192:]
@@ -148,6 +160,7 @@ class Job:
             vla=dict(self.vla),
             capture=dict(self.capture),
             preparation=self.preparation,
+            decoupled=dict(self.decoupled),
             vla_control=self.step.get('vla_control', False),
             dataset_replay=self.step.get('dataset_replay', False),
             ready=self.ready,

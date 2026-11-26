@@ -59,4 +59,7 @@ if "$check"; then
     printf '\nCheck only; no robot commands sent.\n'
     exit 0
 fi
+# Shared with 1.5, including launches made outside the web console.
+exec 8>"$PWD/.body_control.lock"
+flock -n 8 || { echo 'Another body controller (01 or 1.5) is running.' >&2; exit 1; }
 exec "${command[@]}"

@@ -150,7 +150,8 @@ class DefaultEnv:
         xml_path = str(pathlib.Path(GEAR_SONIC_ROOT) / self.config["ROBOT_SCENE"])
         self.mj_model = mujoco.MjModel.from_xml_path(xml_path)
         self.mj_data = mujoco.MjData(self.mj_model)
-        if self.config.get("INITIAL_KEYFRAME"):
+        if (self.config.get("INITIAL_KEYFRAME")
+                or mujoco.mj_name2id(self.mj_model, mujoco.mjtObj.mjOBJ_KEY, 'scene_start') >= 0):
             self.reset()
         self.mj_model.opt.timestep = self.sim_dt
         self.torso_index = mujoco.mj_name2id(self.mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link")
@@ -184,9 +185,10 @@ class DefaultEnv:
                     "The absolute static root will make the simulation unstable."
                 )
 
-        # Enable the elastic band
+        # Anchor to the scene's starting pose, not a hard-coded one-metre
+        # pelvis height that suspends G1 above the floor during standing control.
+        self.elastic_band = None
         if self.config["ENABLE_ELASTIC_BAND"] and self.use_floating_root_link:
-            self.elastic_band = ElasticBand()
             if "g1" in self.config["ROBOT_TYPE"]:
                 if self.config["enable_waist"]:
                     self.band_attached_link = self.mj_model.body("pelvis").id
@@ -197,6 +199,11 @@ class DefaultEnv:
             else:
                 self.band_attached_link = self.mj_model.body("base_link").id
 
+            mujoco.mj_forward(self.mj_model, self.mj_data)
+            self.elastic_band = ElasticBand(
+                self.mj_data.xpos[self.band_attached_link],
+                self.mj_data.xquat[self.band_attached_link],
+            )
             if self.onscreen:
                 self.viewer = mujoco.viewer.launch_passive(
                     self.mj_model,
@@ -277,6 +284,10 @@ class DefaultEnv:
             self.left_hand_actuator_index = self._actuators_for_joints(self.left_hand_index)
             self.right_hand_actuator_index = self._actuators_for_joints(self.right_hand_index)
         self.body_actuator_index = self._actuators_for_joints(self.body_joint_index)
+        self.support_leg_motor_indices = [
+            i for i, joint in enumerate(self.body_joint_index)
+            if any(part in self.mj_model.joint(joint).name for part in ('hip', 'knee', 'ankle'))
+        ]
 
     def _actuators_for_joints(self, joint_ids: np.ndarray) -> np.ndarray:
         """Resolve one actuator per joint through MuJoCo transmissions."""
@@ -435,7 +446,7 @@ class DefaultEnv:
         if self.unitree_bridge.joystick:
             self.unitree_bridge.PublishWirelessController()
         if self.elastic_band:
-            if self.elastic_band.enable and self.use_floating_root_link:
+            if self.use_floating_root_link:
                 pose = np.concatenate(
                     [
                         self.mj_data.xpos[self.band_attached_link],
@@ -452,7 +463,18 @@ class DefaultEnv:
                     0,
                 )
                 pose[7:10], pose[10:13] = pose[10:13], pose[7:10].copy()
-                self.mj_data.xfrc_applied[self.band_attached_link] = self.elastic_band.Advance(pose)
+                # A hand-only command or shutdown's damping-only command is
+                # insufficient to support the body. Do not release on those.
+                bridge = self.unitree_bridge
+                command = bridge.low_cmd
+                can_release = (
+                    bool(getattr(bridge, 'low_cmd_received', False))
+                    and bool(self.support_leg_motor_indices)
+                    and all(command.motor_cmd[i].kp > 0 or abs(command.motor_cmd[i].tau) > 1e-6
+                            for i in self.support_leg_motor_indices)
+                )
+                self.mj_data.xfrc_applied[self.band_attached_link] = self.elastic_band.Advance(
+                    pose, self.sim_dt, can_release=can_release)
             else:
                 self.mj_data.xfrc_applied[self.band_attached_link] = np.zeros(6)
         body_torques = self.compute_body_torques()
@@ -570,6 +592,8 @@ class DefaultEnv:
 
     def reset(self):
         keyframe = self.config.get("INITIAL_KEYFRAME")
+        if not keyframe and mujoco.mj_name2id(self.mj_model, mujoco.mjtObj.mjOBJ_KEY, 'scene_start') >= 0:
+            keyframe = 'scene_start'
         if keyframe:
             key_id = mujoco.mj_name2id(self.mj_model, mujoco.mjtObj.mjOBJ_KEY, keyframe)
             if key_id < 0:
@@ -582,6 +606,9 @@ class DefaultEnv:
             mujoco.mj_forward(self.mj_model, self.mj_data)
         else:
             mujoco.mj_resetData(self.mj_model, self.mj_data)
+        if getattr(self, 'elastic_band', None) is not None:
+            self.elastic_band.reset()
+        mujoco.mj_forward(self.mj_model, self.mj_data)
         if self.hand_controller is not None:
             self.hand_controller.reset()
 

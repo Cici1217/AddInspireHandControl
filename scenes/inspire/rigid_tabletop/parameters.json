@@ -1,0 +1,56 @@
+{
+  "schema": "rigid_tabletop.model.v1",
+  "table": {
+    "center_xy_m": [0.52, 0.0],
+    "top_height_m": 0.72,
+    "width_m": 0.80,
+    "depth_m": 0.50,
+    "thickness_m": 0.018,
+    "front_cutout_m": 0.055,
+    "corner_radius_m": 0.055
+  },
+  "screen": {
+    "height_m": 1.80,
+    "bottom_gap_m": 0.025,
+    "thickness_m": 0.018,
+    "hinges_xy_m": [[0.64, 0.88], [0.90, 0.45], [0.98, 0.0], [0.91, -0.45], [0.65, -0.86]]
+  },
+  "head_camera": {
+    "torso_position_m": [0.10, 0.0, 0.45],
+    "euler_rad": [0.0, -0.70, -1.57],
+    "fovy_deg": 50.0
+  },
+  "cup": {
+    "height_m": 0.21,
+    "diameter_m": 0.11,
+    "bottom_diameter_m": 0.10,
+    "wall_thickness_m": 0.001,
+    "handle_upper_projection_m": 0.035,
+    "handle_lower_projection_m": 0.065,
+    "handle_upper_z_m": 0.16,
+    "handle_lower_z_m": 0.045,
+    "handle_band_width_m": 0.014,
+    "handle_sheet_thickness_m": 0.0015,
+    "mass_kg": null,
+    "simulation_placeholder_mass_kg": 0.35,
+    "sliding_friction": 0.6,
+    "lid_state": "fixed_closed",
+    "center_xy_m": [0.49, -0.08],
+    "handle_yaw_deg": -90.0,
+    "spawn_clearance_m": 0.002
+  },
+  "provenance": {
+    "user_confirmed_2026_11_17": {
+      "table.top_height_m": 0.72,
+      "cup.height_m": 0.21,
+      "cup.diameter_m": 0.11,
+      "cup.handle_upper_projection_m": 0.035,
+      "cup.handle_lower_projection_m": 0.065
+    },
+    "handle_width_interpretation": "3.5/6.5 cm are interpreted as outward projection from the adjacent cup wall to the upper/lower handle outer edge, based on the ruler photos; not handle aperture or sheet width.",
+    "photo_estimated": ["cup.bottom_diameter_m", "cup.handle_upper_z_m", "cup.handle_lower_z_m", "handle curved/scalloped profile"],
+    "unmeasured": ["table width/depth/front curve/pose", "screen dimensions/pose", "camera calibration", "cup.mass_kg", "cup.wall_thickness_m", "cup.handle_band_width_m", "cup.handle_sheet_thickness_m", "cup.sliding_friction", "cup inertia and center of mass"],
+    "assumptions": ["Empty cup, fixed closed lid, no liquid; one rigid body", "21 cm defines body/rim height; small lid/hinge details are approximations", "Cup placement and handle orientation are preview choices, not measured deployment poses"],
+    "calibrated_digital_twin": false
+  }
+}
